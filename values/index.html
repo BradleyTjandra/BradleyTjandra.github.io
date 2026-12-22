@@ -1,0 +1,802 @@
+---
+layout: default
+title: Values Card Sort
+description: Sort 61 values, see them all as you go, and narrow them down to your top five.
+permalink: /values/
+---
+<style>
+  /* A pale table top with flash cards coloured by area of life. */
+  :root {
+    --bg: #f9f1df; --card: #fffdf8; --fg: #2a2a2a; --muted: #615a45; --border: #ddd0b2;
+    --link: #5c5230; --link-hover: #3f381f; --accent-bg: #f1e7cf; --panel: #55695c; --on-panel: #fdf6e6;
+    --H: #f8e3ab; --C: #c7eae7; --F: #cae4c9; --P: #dfd3ec; --W: #cfdcf1; --L: #f8d5c8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1f1c17; --card: #322e27; --fg: #f3ede0; --muted: #c3baa6; --border: #4d463a;
+      --link: #dccb98; --link-hover: #efe2ba; --accent-bg: #403a30; --panel: #3a4a41; --on-panel: #f3ede0;
+      --H: #56481f; --C: #22494a; --F: #2d4a33; --P: #453859; --W: #2f4160; --L: #5c3a30;
+    }
+  }
+  div.content { max-width: 54rem; }
+  .vs { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .vs [hidden] { display: none !important; }
+  .vs h1 { margin: 0 0 0.3rem; font-family: "Spectral", Georgia, serif; }
+  .vs-title-row { position: relative; z-index: 0; color: var(--on-panel); padding: 0.9rem 0 0.3rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .vs-title-row .text-btn { flex: none; color: var(--on-panel) !important; text-decoration: underline; text-underline-offset: 0.2em; }
+  .vs-help {
+    max-width: 27rem; width: calc(100% - 2.5rem); max-height: 85vh; overflow: auto; padding: 1.3rem 1.4rem;
+    background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  }
+  .vs-help::backdrop { background: rgba(30, 20, 10, 0.45); }
+  .vs-help h2 { font-family: "Spectral", Georgia, serif; font-size: 1.35rem !important; }
+  .vs-help ul { margin: 0.7rem 0 1.1rem; padding-left: 1.2rem; font-size: 0.95rem; line-height: 1.5; }
+  .vs-help li { margin: 0.45rem 0; }
+  .vs h2 { margin: 0; font-size: 0.95rem; }
+  .vs p { margin: 0; }
+  .vs button, .vs input { font: inherit; color: inherit; }
+  .vs button { cursor: pointer; touch-action: manipulation; }
+  .vs button:focus-visible, .vs input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .vs .muted { color: var(--muted); font-size: 0.9rem; }
+  .vs .count { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  .vs .text-btn { background: none; border: 0; padding: 0.4rem 0; color: var(--link); font-size: 0.9rem; }
+  .vs .text-btn:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+  .vs .main-btn {
+    background: var(--link); color: var(--bg); border: 1px solid var(--link);
+    border-radius: 8px; padding: 0.6rem 1.1rem; font-weight: 600; white-space: nowrap;
+  }
+  .vs .main-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .vs-dock {
+    position: sticky; top: 0; z-index: 5; color: var(--on-panel);
+    margin: 0 0 1.25rem; padding: 0.4rem 0 0.9rem;
+  }
+  /* The play area runs the full width of the screen, like a mat on the table. */
+  .vs-title-row::before, .vs-dock::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--panel); box-shadow: 0 0 0 100vmax var(--panel); clip-path: inset(0 -100vmax); }
+  .vs-dock::before { top: -1px; }
+  .vs #vs-intro:not(:empty) { margin-top: 1rem; }
+  .vs-dock .text-btn, .vs-head, .vs-go .status { color: var(--on-panel) !important; }
+  .vs-dock .text-btn.hit { text-decoration: underline; font-weight: 700; }
+  .vs-dock .vs-bar { background: rgba(255, 255, 255, 0.25); }
+  .vs-dock .vs-bar span { background: var(--on-panel); }
+  .vs-dock .vs-card, .vs-dock .vs-place button { color: var(--fg); }
+  .vs-dock .main-btn { background: var(--card); border-color: var(--card); color: var(--fg); }
+  .vs-inner { max-width: 36rem; margin: 0 auto; }
+  .vs-head { display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem; color: var(--muted); }
+  .vs-head .text-btn { font-size: 0.85rem; }
+  .vs-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .vs-bar span { display: block; height: 100%; width: 0; background: var(--link); transition: width 0.2s; }
+  .vs-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 4px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    display: flex; flex-direction: column; width: 21.5rem; min-height: 7.9rem; margin: 0.2rem auto 0.8rem; padding: 0.75rem 1rem;
+  }
+  .vs-card.swipe { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .vs-card .name { font-family: "Spectral", Georgia, serif; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+  .vs-card .muted { line-height: 1.4; }
+  .vs .area { margin-top: auto; padding-top: 0.4rem; font-size: 0.75rem; line-height: 1.3; color: var(--muted); }
+  .vs-place { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .vs-place button {
+    min-height: 2.75rem; padding: 0.3rem; line-height: 1.2; font-weight: 600; font-size: 0.95rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .vs-place button i { font-style: normal; font-weight: 400; opacity: 0.6; }
+  @media (hover: hover) { .vs-place button:hover { border-color: var(--link); } }
+  .vs-dock .vs-place button.hit, .vs-dock .vs-place button:active, .vs-dock .vs-place button[aria-pressed="true"] {
+    background: var(--fg); border-color: var(--fg); color: var(--bg);
+  }
+  .vs-go { display: flex; align-items: center; gap: 1rem; }
+  .vs-go .status { font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+  .vs .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .vs-piles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .vs-pile { border-top: 3px solid var(--border); padding: 0.6rem 0 0.5rem; min-height: 7rem; }
+  .vs-pile[data-pile="very"] { border-color: var(--link); }
+  .vs-pile[data-pile="some"] { border-color: var(--muted); }
+  .vs-stack { isolation: isolate; }
+  .vs-fold { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 0.35rem 0; background: none; border: 0; text-align: left; font-weight: 700 !important; }
+  .vs-fold::after { content: "▾"; margin-left: auto; color: var(--muted); font-weight: 400; }
+  .vs-fold[aria-expanded="false"]::after { content: "▸"; }
+  .vs-pile.over { background: var(--accent-bg); }
+  .vs-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .vs-chip {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.3rem 0.6rem; font-size: 0.92rem; line-height: 1.3; text-align: left;
+  }
+  .vs-chip:hover { border-color: var(--link); }
+  .vs-stack { --strip: 1.9rem; --tall: 6.2rem; margin-top: 0; padding: 0.4rem 0.2rem 0; overflow: hidden; border-bottom: 1px solid var(--border); }
+  .vs-stack .vs-chip {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; position: relative;
+    width: 100%; height: var(--tall); margin-top: calc(var(--strip) - var(--tall)); padding: 0.32rem 0.85rem 0;
+    background: var(--card); border-radius: 7px; box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.07);
+  }
+  .vs-stack .vs-chip:first-child { margin-top: 0; }
+  /* The front card runs off the bottom edge, as if the pile sits in a tray. */
+  .vs-stack .vs-chip:last-child { margin-bottom: calc(var(--strip) + 0.15rem - var(--tall)); }
+  .vs-stack .vs-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vs-chip.current { outline: 2px solid var(--link); color: var(--fg) !important; }
+  .vs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.7rem; }
+  .vs-full {
+    position: relative; display: flex; flex-direction: column; min-height: 8rem; padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12); text-align: left;
+  }
+  .vs-full .name { padding-right: 1.4rem; font-family: "Spectral", Georgia, serif; font-size: 1.1rem; font-weight: 600; line-height: 1.2; }
+  .vs-full .desc { margin-top: 0.25rem; font-size: 0.85rem; line-height: 1.35; }
+  .vs-full[aria-pressed="true"] { outline: 3px solid var(--fg); }
+  .vs-full[aria-pressed="true"]::after {
+    content: "✓"; position: absolute; top: 0.45rem; right: 0.45rem; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+    background: var(--fg); color: var(--bg); font-size: 0.85rem; font-weight: 700; line-height: 1.4rem; text-align: center;
+  }
+  .vs-aside { margin-top: 1.75rem; }
+  .vs-aside summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+  .vs-aside h2 { margin-top: 1rem; color: var(--muted); font-weight: 600; }
+  .vs-aside .vs-chip { background: none; color: var(--muted); font-size: 0.88rem; padding: 0.25rem 0.55rem; }
+
+  .vs-add { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+  .vs-add input {
+    flex: 1; min-width: 0; max-width: 20rem; font-size: 1rem; padding: 0.45rem 0.7rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+  }
+  .vs-tools { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1.5rem; }
+
+  .vs-top { list-style: none; margin: 1.25rem 0; padding: 0; max-width: 40rem; }
+  .vs-top li { margin: 0; padding: 0.9rem 0; border-top: 1px solid var(--border); }
+  .vs-top .name { font-family: "Spectral", Georgia, serif; font-size: 1.35rem; font-weight: 600; line-height: 1.3; }
+  .vs-top label { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7rem; margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+  .vs-top input[type="range"] { flex: 1; min-width: 9rem; height: 2rem; accent-color: var(--link); }
+  .vs-top output { min-width: 3.2rem; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .vs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.25rem; }
+  .vs-actions .main-btn.plain { background: var(--card); color: var(--fg); border-color: var(--border); }
+  .vs-poster { position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--panel); color: var(--on-panel); }
+  .vs-sheet {
+    display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; min-height: 100%; max-width: 25rem; margin: 0 auto;
+    padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  }
+  .vs-poster h2 { margin-bottom: 0.3rem; font-family: "Spectral", Georgia, serif; font-size: 1.7rem; line-height: 1.2; text-align: center; }
+  .vs-poster .vs-full { min-height: 0; padding: 0.6rem 0.9rem; border-radius: 4px; color: var(--fg); }
+  .vs-poster .vs-full .name { font-size: 1.2rem; }
+  .vs-poster .vs-full .area { padding-top: 0.2rem; }
+  .vs-poster .site { font-size: 0.85rem; text-align: center; opacity: 0.85; }
+  .vs-poster .main-btn { align-self: center; background: var(--card); color: var(--fg); border-color: var(--card); }
+  .vs-hint {
+    position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); padding: 0.45rem 0.9rem; border-radius: 6px;
+    background: var(--fg); color: var(--bg); font-size: 0.85rem; white-space: nowrap; pointer-events: none; animation: vs-fade 0.4s 1.8s forwards;
+  }
+  @keyframes vs-fade { to { opacity: 0; } }
+  .vs-credit { margin-top: 2.5rem !important; font-size: 0.82rem !important; }
+
+  @media (max-width: 700px) {
+    .content { padding-top: 1.25rem; }
+    .masthead { margin-bottom: 1.1rem; padding-bottom: 0.7rem; }
+    .vs h1 { font-size: 1.5rem; }
+    .vs-dock { margin: 0 0 0.8rem; }
+    .vs-card { width: auto; min-height: 7.5rem; margin: 0.15rem 0 0.7rem; }
+    .vs-card .name { font-size: 1.35rem; }
+    .vs-place .long { display: none; }
+    .vs-piles { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; }
+    .vs-pile { min-height: 0; padding-top: 0; }
+    .vs-pile[data-pile="very"] { order: -2; }
+    .vs-pile[data-pile="some"] { order: -1; }
+    .vs-pile h2 { position: sticky; top: var(--dock, 0); z-index: 3; background: var(--bg); }
+    .vs-stack { --strip: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .vs * { transition: none !important; } }
+</style>
+
+<div class="vs" id="vs">
+  <div class="vs-title-row">
+    <h1 id="vs-title">Your values</h1>
+    <button type="button" class="text-btn" id="vs-how">Instructions</button>
+  </div>
+  <p class="muted" id="vs-intro"></p>
+  <dialog class="vs-help" id="vs-help" aria-labelledby="vs-help-title">
+    <h2 id="vs-help-title">How it works</h2>
+    <ul>
+      <li><strong>Sort:</strong> put each card in a pile, going with your gut. Tap a button or swipe the card. On a computer, use the ←, ↓ and → keys.</li>
+      <li><strong>Undo:</strong> swipe the card up, or press ↑.</li>
+      <li><strong>Change your mind:</strong> tap any sorted card, then choose its new pile.</li>
+      <li><strong>Narrow down:</strong> keep up to 25 of your very important cards, then 10, then 5. Fewer is fine.</li>
+      <li><strong>Finish:</strong> rate how much you’re living each of your top values. You can share a link to them, or open a one-screen view to screenshot.</li>
+    </ul>
+    <button type="button" class="main-btn" id="vs-close">Got it</button>
+  </dialog>
+
+  <section class="vs-dock" id="vs-dock" aria-label="Current value">
+    <div class="vs-inner">
+      <div class="vs-head">
+        <button type="button" class="text-btn" id="vs-undo">Undo</button>
+        <div class="vs-bar"><span id="vs-progress"></span></div>
+        <span id="vs-where"></span>
+      </div>
+      <div class="vs-card" id="vs-card">
+        <p class="name" id="vs-name"></p>
+        <p class="muted" id="vs-desc"></p>
+        <p class="area" id="vs-area"></p>
+      </div>
+      <div class="vs-place" id="vs-place">
+        <button type="button" data-pile="not"><i>←</i> Not<span class="long"> important</span></button>
+        <button type="button" data-pile="some"><i>↓</i> Important</button>
+        <button type="button" data-pile="very">Very<span class="long"> important</span> <i>→</i></button>
+      </div>
+      <div class="vs-go">
+        <button type="button" class="main-btn" id="vs-next"></button>
+        <span class="status" id="vs-status" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <div id="vs-sort">
+    <div class="vs-piles" id="vs-piles"></div>
+    <form class="vs-add" id="vs-add">
+      <input type="text" id="vs-own" maxlength="40" placeholder="Add your own value" aria-label="Add your own value" autocomplete="off">
+      <button type="submit" class="text-btn">Add</button>
+    </form>
+  </div>
+
+  <div id="vs-narrow" class="vs-narrow"></div>
+  <div id="vs-final"></div>
+  <div class="vs-poster" id="vs-poster" hidden></div>
+
+  <div class="vs-tools">
+    <button type="button" class="text-btn" id="vs-reset">Start over</button>
+  </div>
+  <p class="muted vs-credit">
+    Your answers stay in this browser.
+    The 61 values follow the combined deck in <a href="https://psychmap.app/tools#/values">Psychmap's card sort</a>, which draws on Miller et al., Russ Harris and Schwartz. The descriptions have been reworded.
+  </p>
+</div>
+
+<script>
+(function () {
+  // Shared links refer to values by position, so add new ones at the end of the list.
+  const DECK = [
+    ['Being physically well', 'Looking after my body so it can carry me through life', 'H'],
+    ['Serving others', 'Putting my time and effort into other people’s needs', 'C'],
+    ['Being generous', 'Giving and sharing freely, with myself as well as others', 'F'],
+    ['Being patient', 'Waiting calmly, and giving people and things the time they need', 'P'],
+    ['Creating', 'Being creative and innovative', 'W'],
+    ['Being accepting', 'Being open to myself, other people and life as they are', 'P'],
+    ['Being flexible', 'Adapting readily when circumstances change', 'P'],
+    ['Being authentic', 'Being genuine and true to myself', 'P'],
+    ['Being humorous', 'Finding and sharing the funny side', 'L'],
+    ['Expressing sexuality', 'Exploring and expressing my sexuality', 'F'],
+    ['Cooperating', 'Collaborating with other people', 'W'],
+    ['Being assertive', 'Respectfully standing up for myself and what I believe in', 'P'],
+    ['Loving', 'Acting with love and affection, towards myself and others', 'F'],
+    ['Being safe', 'Protecting myself and others from harm', 'H'],
+    ['Seeking solitude', 'Making time to be alone', 'L'],
+    ['Being industrious', 'Being hard-working and dedicated', 'W'],
+    ['Growing', 'Improving my skills, knowledge and character, and gaining life experience', 'P'],
+    ['Having fun', 'Being fun-loving, and seeking out and creating fun', 'L'],
+    ['Being adventurous', 'Seeking out new and stimulating experiences', 'L'],
+    ['Being romantic', 'Expressing love, passion and affection', 'F'],
+    ['Being self-aware', 'Noticing my thoughts, feelings and actions', 'P'],
+    ['Mastering', 'Practising, improving and giving it my full effort', 'W'],
+    ['Living with purpose', 'Giving my life direction and meaning', 'C'],
+    ['Being free', 'Choosing how I live, and helping others do the same', 'P'],
+    ['Being humble', 'Being modest about myself and my achievements', 'P'],
+    ['Being grateful', 'Appreciating the good in myself, other people and life', 'P'],
+    ['Challenging myself', 'Pushing myself to grow, learn and improve', 'W'],
+    ['Nurturing family', 'Caring for and investing in my family', 'F'],
+    ['Contributing', 'Helping, and making a positive difference', 'C'],
+    ['Pursuing justice', 'Standing up for what’s fair', 'C'],
+    ['Being financially secure', 'Managing money so it isn’t a constant worry', 'W'],
+    ['Caring for myself', 'Looking after my health, wellbeing and needs', 'H'],
+    ['Being spiritual', 'Connecting with something larger than me', 'C'],
+    ['Being hopeful', 'Keeping a positive and optimistic outlook', 'P'],
+    ['Being at peace', 'Cultivating inner calm', 'C'],
+    ['Honouring tradition', 'Respecting traditions and carrying them on', 'C'],
+    ['Being organised', 'Keeping my life and things in order', 'W'],
+    ['Learning', 'Building my knowledge, and sharing what’s useful', 'W'],
+    ['Being courteous', 'Being polite, considerate and respectful, to myself as well as others', 'F'],
+    ['Being stable', 'Keeping life steady and predictable', 'H'],
+    ['Being mindful', 'Being open to and curious about what’s happening right now', 'P'],
+    ['Influencing', 'Shaping decisions and leading people', 'W'],
+    ['Being dependable', 'Being loyal, trustworthy and someone others can count on', 'F'],
+    ['Being caring', 'Looking after myself, other people and the world around me', 'F'],
+    ['Persisting', 'Keeping going when it gets hard', 'P'],
+    ['Being responsible', 'Owning my choices and their effects', 'W'],
+    ['Being honest', 'Being truthful and sincere, with myself as well as others', 'F'],
+    ['Being curious', 'Asking questions and exploring with an open mind', 'P'],
+    ['Being courageous', 'Facing things that are scary or difficult, and not giving up', 'P'],
+    ['Being self-disciplined', 'Holding myself to my own standards', 'P'],
+    ['Being compassionate', 'Responding to suffering with kindness', 'F'],
+    ['Seeking excitement', 'Seeking out exciting and thrilling experiences', 'L'],
+    ['Protecting the environment', 'Looking after the natural world', 'C'],
+    ['Enjoying pleasure', 'Creating, giving and savouring pleasure, for myself or others', 'L'],
+    ['Preserving reputation', 'Protecting how others see me', 'F'],
+    ['Promoting social harmony', 'Helping create a safe, stable and peaceful society', 'C'],
+    ['Being intimate', 'Opening up and sharing myself, emotionally or physically, with people I’m close to', 'F'],
+    ['Forgiving', 'Letting go of grudges, against myself as well as others', 'F'],
+    ['Reciprocating', 'Keeping my relationships fair, with give and take on both sides', 'F'],
+    ['Achieving', 'Accomplishing things I’m proud of', 'W'],
+    ['Building friendships', 'Making and keeping close, supportive friendships', 'F']
+  ];
+  const AREAS = {
+    H: 'Health & body', C: 'Community & spirituality', F: 'Family & relationships',
+    P: 'Personal growth', W: 'Work & education', L: 'Leisure & recreation'
+  };
+  const PILES = { very: 'Very important', some: 'Important', not: 'Not important', todo: 'Unsorted' };
+  const DIRECTIONS = { left: 'not', down: 'some', right: 'very' };
+  const TARGETS = [25, 10, 5];
+  const KEY = 'values-sort-v1';
+  const $ = id => document.getElementById('vs-' + id);
+
+  const fresh = () => ({
+    stage: 'sort', own: [], shut: {}, path: [], picks: {}, top: [], ratings: {},
+    piles: { very: [], some: [], not: [], todo: shuffle(DECK.map((_, i) => i)) }
+  });
+
+  let state = load() || fresh();
+  state.shut = state.shut || {};
+  let focus = null;    // an already-sorted value being reconsidered
+  let history = [];
+  let message = '';
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      return s && s.piles && s.piles.todo ? s : null;
+    } catch (e) { return null; }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  const card = id => id < DECK.length ? DECK[id] : [state.own[id - DECK.length], 'A value you added'];
+  const pileOf = id => Object.keys(PILES).find(p => state.piles[p].includes(id));
+
+  // "Being" on every chip makes the piles hard to scan, so only the card shows it.
+  function short(id) {
+    const s = card(id)[0].replace(/^Being /, '');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function el(tag, props, kids) {
+    const node = Object.assign(document.createElement(tag), props || {});
+    (kids || []).forEach(k => node.append(k));
+    return node;
+  }
+
+  const tint = id => card(id)[2] ? 'var(--' + card(id)[2] + ')' : '';
+
+  function chip(id, onclick, cls) {
+    const c = el('button', { type: 'button', className: 'vs-chip ' + (cls || ''), textContent: short(id), title: card(id)[1], onclick });
+    c.style.background = tint(id);
+    return c;
+  }
+
+  function dress(id) {
+    $('card').style.background = id == null ? '' : tint(id);
+    $('area').textContent = id == null ? '' : AREAS[card(id)[2]] || '';
+  }
+
+  function remember() {
+    history.push(JSON.stringify(state));
+    if (history.length > 100) history.shift();
+  }
+
+  function place(id, pile) {
+    if (id == null) return;
+    const from = pileOf(id);
+    if (from !== pile) {
+      remember();
+      state.piles[from] = state.piles[from].filter(x => x !== id);
+      state.piles[pile].unshift(id);
+      message = short(id) + ' → ' + PILES[pile];
+    }
+    focus = null;
+    render();
+  }
+
+  // ---------- sorting ----------
+  function renderSort() {
+    const { piles } = state;
+    const total = DECK.length + state.own.length;
+    const done = total - piles.todo.length;
+    const id = focus != null ? focus : piles.todo[0];
+    const finished = id == null;
+
+    $('title').textContent = 'Your values';
+    $('intro').textContent = '';
+    $('progress').style.width = (100 * done / total) + '%';
+    $('where').textContent = finished ? 'All ' + total + ' sorted'
+      : focus != null ? 'Now in ' + PILES[pileOf(id)]
+      : (done + 1) + ' of ' + total;
+    $('name').textContent = finished ? piles.very.length + ' very important' : card(id)[0];
+    $('desc').textContent = !finished ? card(id)[1]
+      : piles.very.length ? 'Move anything that looks wrong, then narrow it down.'
+      : 'Put at least one value in Very important to continue.';
+
+    $('place').hidden = finished;
+    $('place').querySelectorAll('button').forEach(b =>
+      b.setAttribute('aria-pressed', !finished && pileOf(id) === b.dataset.pile));
+    $('next').hidden = !finished;
+    $('next').disabled = !piles.very.length;
+    $('next').textContent = 'Narrow it down';
+    $('undo').textContent = focus != null ? 'Cancel' : 'Undo';
+    $('undo').disabled = focus == null && !history.length;
+    $('card').hidden = false;
+    $('card').classList.add('swipe');
+    dress(id);
+
+    $('piles').replaceChildren(...['not', 'some', 'very'].map(p => {
+      const chips = piles[p].map((x, i) => {
+        const c = chip(x, () => { focus = x; message = ''; render(); }, x === id ? 'current' : '');
+        c.draggable = true;
+        // Each new card goes in at the back, so only its top edge shows above the others.
+        c.style.zIndex = i + 1;
+        c.replaceChildren(el('span', { textContent: short(x) }));
+        c.style.transform = 'rotate(' + ((x * 7) % 5 - 2) * 0.25 + 'deg)';
+        c.ondragstart = e => e.dataTransfer.setData('text/plain', String(x));
+        return c;
+      });
+      const fold = el('button', { type: 'button', className: 'vs-fold' },
+        [PILES[p], el('span', { className: 'count', textContent: piles[p].length })]);
+      fold.setAttribute('aria-expanded', !state.shut[p]);
+      fold.onclick = () => { state.shut[p] = !state.shut[p]; render(); };
+      const box = el('section', { className: 'vs-pile' }, [
+        el('h2', {}, [fold]),
+        el('div', { className: 'vs-stack', hidden: !!state.shut[p] }, chips.length ? chips : [el('p', { className: 'muted', textContent: 'Nothing here yet' })])
+      ]);
+      box.dataset.pile = p;
+      box.ondragover = e => { e.preventDefault(); box.classList.add('over'); };
+      box.ondragleave = () => box.classList.remove('over');
+      box.ondrop = e => {
+        e.preventDefault();
+        box.classList.remove('over');
+        const x = parseInt(e.dataTransfer.getData('text/plain'), 10);
+        if (pileOf(x)) place(x, p);
+      };
+      return box;
+    }));
+  }
+
+  // ---------- narrowing ----------
+  const target = () => state.path[state.path.length - 1];
+  const pool = () => state.path.length > 1 ? state.picks[state.path[state.path.length - 2]] : state.piles.very;
+
+  function advance(values) {
+    const last = target() || Infinity;
+    const next = TARGETS.find(t => t < last && values.length > t);
+    message = '';
+    if (next) {
+      state.stage = 'narrow';
+      state.path.push(next);
+      state.picks[next] = (state.picks[next] || []).filter(x => values.includes(x));
+    } else {
+      state.stage = 'final';
+      state.top = state.top.filter(x => values.includes(x));
+      values.forEach(x => { if (!state.top.includes(x)) state.top.push(x); });
+    }
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function goBack() {
+    message = '';
+    if (state.stage === 'final' && state.path.length) state.stage = 'narrow';
+    else {
+      state.path.pop();
+      state.stage = state.path.length ? 'narrow' : 'sort';
+    }
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function toggle(id) {
+    const t = target();
+    const picks = state.picks[t];
+    message = '';
+    if (picks.includes(id)) state.picks[t] = picks.filter(x => x !== id);
+    else if (picks.length < t) picks.push(id);
+    else message = 'That’s ' + t + ' already. Tap one to drop it first.';
+    render();
+  }
+
+  function renderNarrow() {
+    const t = target();
+    const picks = state.picks[t];
+    const values = pool();
+
+    $('title').textContent = 'Keep up to ' + t;
+    $('intro').textContent = '';
+    $('progress').style.width = (100 * picks.length / t) + '%';
+    $('where').textContent = picks.length + ' of ' + t;
+    $('place').hidden = true;
+    $('next').hidden = false;
+    $('undo').textContent = 'Back';
+    $('undo').disabled = false;
+    $('card').hidden = true;
+    $('next').disabled = !picks.length;
+    $('next').textContent = picks.length ? 'Continue with ' + picks.length : 'Continue';
+
+    const cards = values.map(x => {
+      const [name, desc, area] = card(x);
+      const c = el('button', { type: 'button', className: 'vs-full', onclick: () => toggle(x) }, [
+        el('span', { className: 'name', textContent: name }),
+        el('span', { className: 'desc', textContent: desc }),
+        el('span', { className: 'area', textContent: AREAS[area] || '' })
+      ]);
+      c.style.background = tint(x) || 'var(--card)';
+      c.setAttribute('aria-pressed', picks.includes(x));
+      return c;
+    });
+
+    // Everything already set aside stays listed, grouped by where it dropped out.
+    const groups = [];
+    state.path.slice(0, -1).reverse().forEach(prev => {
+      const i = state.path.indexOf(prev);
+      const before = i ? state.picks[state.path[i - 1]] : state.piles.very;
+      groups.push(['Not in your ' + prev, before.filter(x => !state.picks[prev].includes(x))]);
+    });
+    groups.push([PILES.some, state.piles.some], [PILES.not, state.piles.not]);
+
+    const old = $('narrow').querySelector('details');
+    const aside = el('details', { className: 'vs-aside', open: old ? old.open : window.innerWidth > 700 }, [
+      el('summary', { textContent: 'Set aside so far' }),
+      ...groups.filter(g => g[1].length).flatMap(([label, ids]) => [
+        el('h2', { textContent: label + ' ' + ids.length }),
+        el('div', { className: 'vs-chips' }, ids.map(x => el('span', { className: 'vs-chip', textContent: short(x), title: card(x)[1] })))
+      ])
+    ]);
+    $('narrow').replaceChildren(el('div', { className: 'vs-grid' }, cards), aside);
+  }
+
+  // ---------- results ----------
+  function summary() {
+    const lines = ['My top values, ' + new Date().toLocaleDateString()];
+    state.top.forEach(id => {
+      const r = state.ratings[id];
+      lines.push('- ' + card(id)[0] + (r == null ? '' : ' (living it: ' + r + '/10)'));
+    });
+    state.path.slice(0, -1).reverse().forEach(t =>
+      lines.push('', 'Top ' + state.picks[t].length + ': ' + state.picks[t].map(short).join(', ')));
+    ['very', 'some', 'not'].forEach(p =>
+      lines.push('', PILES[p] + ': ' + state.piles[p].map(short).join(', ')));
+    return lines.join('\n');
+  }
+
+  async function copy(button) {
+    const text = summary();
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch (e) {
+      const box = el('textarea', { value: text, rows: 10, readOnly: true, style: 'width:100%;margin-top:1rem' });
+      button.after(box);
+      box.select();
+    }
+  }
+
+  // The link holds only the top values. Ratings and piles stay private.
+  function shareLink() {
+    return 'https://brad.tj/values/#top.' + state.top.map(id => id < DECK.length ? id
+      : '_' + encodeURIComponent(card(id)[0]).replace(/\./g, '%2E')).join('.');
+  }
+
+  function readLink() {
+    if (!location.hash.startsWith('#top.')) return [];
+    try {
+      return location.hash.slice(5).split('.').slice(0, 5).map(t => t[0] === '_'
+        ? [decodeURIComponent(t.slice(1)).slice(0, 40), ''] : /^\d+$/.test(t) && DECK[t]).filter(c => c && c[0]);
+    } catch (e) { return []; }
+  }
+
+  async function share(button) {
+    const url = shareLink();
+    if (navigator.share) {
+      try { return await navigator.share({ title: 'My top values', url }); }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      button.textContent = 'Link copied';
+      setTimeout(() => { button.textContent = 'Share link'; }, 2000);
+    } catch (e) {
+      const box = el('input', { value: url, readOnly: true, style: 'width:100%' });
+      button.parentNode.append(box);
+      box.select();
+    }
+  }
+
+  function closePoster() {
+    $('poster').hidden = true;
+    document.documentElement.style.overflow = '';
+  }
+
+  function showPoster(cards, mine) {
+    const count = cards.length === 1 ? 'top value' : 'top ' + cards.length + ' values';
+    const sheet = el('div', { className: 'vs-sheet' }, [
+      el('h2', { textContent: mine ? 'My ' + count : count.charAt(0).toUpperCase() + count.slice(1) }),
+      ...cards.map(([name, desc, area]) => {
+        const c = el('div', { className: 'vs-full' }, [
+          el('span', { className: 'name', textContent: name }),
+          el('span', { className: 'desc', textContent: area ? desc : '' }),
+          el('span', { className: 'area', textContent: AREAS[area] || '' })
+        ]);
+        c.style.background = area ? 'var(--' + area + ')' : 'var(--card)';
+        return c;
+      }),
+      mine ? el('p', { className: 'site', textContent: 'brad.tj/values' })
+        : el('button', { type: 'button', className: 'main-btn', textContent: 'Sort your own values', onclick: () => {
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          closePoster();
+        } })
+    ]);
+    $('poster').replaceChildren(sheet, ...(mine ? [el('div', { className: 'vs-hint', textContent: 'Tap anywhere to go back' })] : []));
+    $('poster').onclick = mine ? closePoster : null;
+    $('poster').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function openLink() {
+    const cards = readLink();
+    if (cards.length) showPoster(cards, false);
+  }
+
+  function renderFinal() {
+    $('title').textContent = state.top.length === 1 ? 'Your top value' : 'Your top ' + state.top.length;
+    $('intro').textContent = 'Rate how much you’re living each one at the moment.';
+
+    const rows = state.top.map(id => {
+      const r = state.ratings[id];
+      const out = el('output', { textContent: r == null ? 'Not rated' : r + '/10' });
+      const range = el('input', { type: 'range', min: 0, max: 10, step: 1, value: r == null ? 5 : r });
+      range.oninput = () => { state.ratings[id] = +range.value; out.textContent = range.value + '/10'; save(); };
+      range.onclick = range.oninput;
+      return el('li', {}, [
+        el('div', {}, [el('p', { className: 'name', textContent: card(id)[0] }), el('p', { className: 'muted', textContent: card(id)[1] })]),
+        el('label', {}, ['Living it', range, out])
+      ]);
+    });
+    const button = (text, cls, onclick) => el('button', { type: 'button', className: cls, textContent: text, onclick });
+    const actions = el('div', { className: 'vs-actions' }, [
+      button('Share link', 'main-btn', e => share(e.currentTarget)),
+      button('Screenshot view', 'main-btn plain', () => showPoster(state.top.map(card), true)),
+      button('Copy as text', 'text-btn', e => copy(e.currentTarget)),
+      button('Back', 'text-btn', goBack)
+    ]);
+    $('final').replaceChildren(el('ul', { className: 'vs-top' }, rows), actions);
+  }
+
+  function render() {
+    const s = state.stage;
+    $('dock').hidden = s === 'final';
+    ['sort', 'narrow', 'final'].forEach(x => { $(x).hidden = x !== s; });
+    ({ sort: renderSort, narrow: renderNarrow, final: renderFinal })[s]();
+    $('status').textContent = message || (s === 'narrow' ? 'Tap a card to keep it, and again to drop it.' : '');
+    $('piles').style.setProperty('--dock', $('dock').offsetHeight + 'px');
+    $('status').classList.toggle('sr', s === 'sort');
+    save();
+  }
+
+  function undo() {
+    if (!history.length) return;
+    const shut = state.shut;
+    state = JSON.parse(history.pop());
+    state.shut = shut;
+    focus = null;
+    message = 'Undone';
+    render();
+  }
+
+  const currentId = () => focus != null ? focus : state.piles.todo[0];
+
+  $('place').onclick = e => {
+    const b = e.target.closest('button');
+    if (b) choose(b.dataset.pile);
+  };
+
+  // Shared by buttons, arrow keys and swipes, so each gives the same brief flash.
+  function choose(pile) {
+    if (currentId() == null) return;
+    place(currentId(), pile);
+    const b = $('place').querySelector('[data-pile="' + pile + '"]');
+    b.classList.add('hit');
+    setTimeout(() => b.classList.remove('hit'), 180);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      $('card').animate([{ opacity: 0, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], 150);
+    }
+  }
+
+  let drag = null;
+  function direction(dx, dy) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 45) return null;
+    if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 'left' : 'right';
+    return dy < 0 ? 'up' : 'down';
+  }
+  function endDrag(e) {
+    if (!drag) return;
+    const dir = e.type === 'pointerup' && direction(e.clientX - drag.x, e.clientY - drag.y);
+    drag = null;
+    $('card').style.transform = '';
+    $('undo').classList.remove('hit');
+    $('place').querySelectorAll('.hit').forEach(b => b.classList.remove('hit'));
+    if (dir === 'up') $('undo').click();
+    else if (dir) choose(DIRECTIONS[dir]);
+  }
+  $('card').onpointerdown = e => {
+    if (state.stage !== 'sort' || e.button) return;
+    drag = { x: e.clientX, y: e.clientY };
+    $('card').setPointerCapture(e.pointerId);
+  };
+  $('card').onpointermove = e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const dir = direction(dx, dy);
+    $('card').style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dx / 40 + 'deg)';
+    $('undo').classList.toggle('hit', dir === 'up');
+    $('place').querySelectorAll('button').forEach(b => b.classList.toggle('hit', !!dir && b.dataset.pile === DIRECTIONS[dir]));
+  };
+  $('card').onpointerup = $('card').onpointercancel = endDrag;
+  $('undo').onclick = () => {
+    if (state.stage === 'narrow') goBack();
+    else if (focus != null) { focus = null; render(); }
+    else undo();
+  };
+  $('next').onclick = () => {
+    if (state.stage === 'sort') { state.path = []; advance(state.piles.very); }
+    else advance(state.picks[target()]);
+  };
+
+  $('add').onsubmit = e => {
+    e.preventDefault();
+    const name = $('own').value.trim();
+    if (!name) return;
+    remember();
+    state.own.push(name);
+    state.piles.todo.unshift(DECK.length + state.own.length - 1);
+    focus = null;
+    message = '';
+    $('own').value = '';
+    $('own').blur();
+    render();
+  };
+
+  $('how').onclick = () => $('help').showModal();
+  $('close').onclick = () => $('help').close();
+  $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
+
+  // Asks for a second tap rather than using a browser confirm box.
+  let armed = null;
+  $('reset').onclick = () => {
+    if (!armed) {
+      $('reset').textContent = 'Tap again to clear everything';
+      armed = setTimeout(() => { armed = null; $('reset').textContent = 'Start over'; }, 4000);
+      return;
+    }
+    clearTimeout(armed);
+    armed = null;
+    $('reset').textContent = 'Start over';
+    state = fresh();
+    history = [];
+    focus = null;
+    message = '';
+    render();
+    window.scrollTo(0, 0);
+  };
+
+  document.addEventListener('keydown', e => {
+    if (!$('poster').hidden) { if (e.key === 'Escape' && $('poster').onclick) closePoster(); return; }
+    if (state.stage !== 'sort' || $('help').open || e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const pile = DIRECTIONS[e.key.replace('Arrow', '').toLowerCase()];
+    if (pile && currentId() != null) { e.preventDefault(); choose(pile); }
+    else if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'z') { e.preventDefault(); $('undo').click(); }
+  });
+
+  render();
+  openLink();
+  window.addEventListener('hashchange', openLink);
+})();
+</script>
