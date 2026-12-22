@@ -122,6 +122,10 @@ permalink: /values/
     border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12); text-align: left;
   }
   .vs-full .name { padding-right: 1.4rem; font-family: "Spectral", Georgia, serif; font-size: 1.1rem; font-weight: 600; line-height: 1.2; }
+  .vs-grid.brief .vs-full { min-height: 3.6rem; justify-content: center; }
+  .vs-grid.brief .desc, .vs-grid.brief .area { display: none; }
+  .vs-view { display: flex; justify-content: flex-end; margin-bottom: 0.3rem; }
+  .vs-view .text-btn { min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
   .vs-full .desc { margin-top: 0.25rem; font-size: 0.85rem; line-height: 1.35; }
   .vs-full[aria-pressed="true"] { outline: 3px solid var(--fg); }
   .vs-full[aria-pressed="true"]::after {
@@ -550,7 +554,14 @@ permalink: /values/
         el('div', { className: 'vs-chips' }, ids.map(x => el('span', { className: 'vs-chip', textContent: short(x), title: card(x)[1] })))
       ])
     ]);
-    $('narrow').replaceChildren(el('div', { className: 'vs-grid' }, cards), aside);
+    const view = el('button', { type: 'button', className: 'text-btn', textContent: state.brief ? 'Show descriptions' : 'Hide descriptions' });
+    view.onclick = () => {
+      state.brief = !state.brief;
+      render();
+      $('narrow').querySelector('.vs-view button').focus({ preventScroll: true });
+    };
+    $('narrow').replaceChildren(el('div', { className: 'vs-view' }, [view]),
+      el('div', { className: 'vs-grid' + (state.brief ? ' brief' : '') }, cards), aside);
   }
 
   // ---------- results ----------
@@ -683,9 +694,9 @@ permalink: /values/
 
   function undo() {
     if (!history.length) return;
-    const shut = state.shut;
+    const { shut, brief } = state;
     state = JSON.parse(history.pop());
-    state.shut = shut;
+    Object.assign(state, { shut, brief });
     focus = null;
     message = 'Undone';
     render();
