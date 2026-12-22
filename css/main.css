@@ -159,6 +159,32 @@ nav ul li { margin: 0; }
 nav ul li a { color: var(--muted); font-weight: 500; }
 nav ul li a:hover { color: var(--fg); text-decoration: none; }
 
+.nav-apps { position: relative; }
+.nav-apps summary {
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.nav-apps summary::-webkit-details-marker { display: none; }
+.nav-apps summary::after { content: " ▾"; font-size: 0.8em; }
+.nav-apps summary:hover, .nav-apps[open] summary { color: var(--fg); }
+.nav-apps ul {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 10;
+  display: block;
+  min-width: 9rem;
+  padding: 0.35rem 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+.nav-apps ul a { display: block; padding: 0.45rem 1rem; white-space: nowrap; }
+.nav-apps ul a:hover { background: var(--accent-bg); }
+
 /* ---------- font size control ---------- */
 .font-controls {
   display: flex;

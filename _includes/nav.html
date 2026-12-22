@@ -3,7 +3,30 @@
     <li><a href="/">Home</a></li>
     <li><a href="/cv">CV</a></li>
     <li><a href="/anagram">Anagram</a></li>
-    <li><a href="/natal-quiz">Natal Quiz</a></li>
+    <li>
+      <details class="nav-apps" id="nav-apps">
+        <summary>Apps</summary>
+        <ul>
+          <li><a href="/natal-quiz">Natal Quiz</a></li>
+          <li><a href="/values/">Values</a></li>
+        </ul>
+      </details>
+    </li>
     <li><a href="/blog">Blog</a></li>
   </ul>
 </nav>
+<script>
+  // Close the Apps menu on an outside click or Escape.
+  (function () {
+    var menu = document.getElementById('nav-apps');
+    document.addEventListener('click', function (e) {
+      if (!menu.contains(e.target)) menu.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+    });
+  })();
+</script>
