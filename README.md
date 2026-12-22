@@ -29,10 +29,16 @@ repo) that mirrors paths onto this site, e.g. `brad.tj/blog/your-job` →
 This is done with a Cloudflare Worker, `brad-tj-redirect`, routed on
 `*brad.tj/*`. By default it 301s any request to the same path on
 bradleytjandra.com (query string included). It also supports one-off
-overrides to send specific paths somewhere else entirely (e.g. a future
-`brad.tj/twitter` → a Twitter profile) — see the `overrides` object in the
-Worker's code, editable at Cloudflare dashboard → Workers & Pages →
-`brad-tj-redirect` → Edit code.
+overrides to send specific paths somewhere else entirely, e.g.
+`brad.tj/insta` → Instagram — see the `overrides` object in the Worker's
+code, editable at Cloudflare dashboard → Workers & Pages →
+`brad-tj-redirect` → Edit code:
+
+```js
+const overrides = {
+  "/insta": "https://www.instagram.com/bradtjandra/",
+};
+```
 
 The zone's old "redirect to bradleytjandra" Redirect Rule (a blanket
 domain-level forward that dropped the path) has been disabled in favor of

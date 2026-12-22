@@ -1,0 +1,25 @@
+---
+layout: default
+title: Recipes
+---
+<h1>Recipes</h1>
+<p>I have a goal of learning 12 delicious vegan meals which I love to cook. I'm going to catalogue them here.</p>
+<p>Most of these will be works-in-progress as I refine them. Some recipes will have notes for myself as I try to refine them.</p>
+<p>My goals for all these recipes is that they should be
+<ul>
+  <li>Simple: Not require so many ingredients that you need to make a special trip to the store.</li>
+  <li>Fast: Ideally 30 minutes or less - assuming you are comfortable with the recipe.</li>
+  <li>Yummy: Obviously!</li>
+</ul>
+
+</p>
+
+{% assign recipes = site.pages | where: "layout", "recipe" | sort: "title" %}
+<ul class="post-list">
+  {% for recipe in recipes %}
+  <li class="entry">
+    <a class="title" href="{{ recipe.url }}">{{ recipe.title }}</a>
+    {% if recipe.description %}<div class="meta"><span class="summary">{{ recipe.description }}</span></div>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
