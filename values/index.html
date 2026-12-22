@@ -209,7 +209,7 @@ permalink: /values/
   <section class="vs-dock" id="vs-dock" aria-label="Current value">
     <div class="vs-inner">
       <div class="vs-head">
-        <button type="button" class="text-btn" id="vs-undo">Undo</button>
+        <button type="button" class="text-btn" id="vs-undo">↑ Undo</button>
         <div class="vs-bar"><span id="vs-progress"></span></div>
         <span id="vs-where"></span>
       </div>
@@ -428,7 +428,7 @@ permalink: /values/
     $('next').hidden = !finished;
     $('next').disabled = !piles.very.length;
     $('next').textContent = 'Narrow it down';
-    $('undo').textContent = focus != null ? 'Cancel' : 'Undo';
+    $('undo').textContent = focus != null ? '↑ Cancel' : '↑ Undo';
     $('undo').disabled = focus == null && !history.length;
     $('card').hidden = false;
     $('card').classList.add('swipe');
