@@ -157,11 +157,19 @@ permalink: /values/
     display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; min-height: 100%; max-width: 25rem; margin: 0 auto;
     padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(1rem + env(safe-area-inset-bottom));
   }
-  .vs-poster h2 { margin-bottom: 0.3rem; font-family: "Spectral", Georgia, serif; font-size: 1.7rem; line-height: 1.2; text-align: center; }
-  .vs-poster .vs-full { min-height: 0; padding: 0.6rem 0.9rem; border-radius: 4px; color: var(--fg); }
-  .vs-poster .vs-full .name { font-size: 1.2rem; }
+  .vs-poster h2 { font-family: "Spectral", Georgia, serif; font-size: clamp(1.7rem, 4.6vh, 2.3rem); line-height: 1.2; text-align: center; }
+  /* Cards stretch, and their text scales, so the sheet fills whatever screen it's on. */
+  .vs-poster .vs-full { flex: 1 1 auto; justify-content: center; min-height: 0; max-height: 11rem; padding: 0.6rem 1rem; border-radius: 4px; color: var(--fg); }
+  .vs-poster .vs-full .name { font-size: clamp(1.15rem, 3.1vh, 1.65rem); }
+  .vs-poster .vs-full .desc { font-size: clamp(0.85rem, 2.1vh, 1.1rem); }
+  .vs-poster .vs-full .area { margin-top: 0; font-size: clamp(0.75rem, 1.7vh, 0.9rem); }
+  @media (max-height: 660px) {
+    .vs-sheet { gap: 0.4rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+    .vs-poster .vs-full { padding: 0.35rem 0.9rem; }
+  }
+  .vs-poster img { display: block; width: 100%; border-radius: 4px; }
   .vs-poster .vs-full .area { padding-top: 0.2rem; }
-  .vs-poster .site { font-size: 0.85rem; text-align: center; opacity: 0.85; }
+  .vs-poster .site { margin: -0.4rem 0 0.2rem; font-size: 1rem; text-align: center; opacity: 0.9; }
   .vs-poster .main-btn { align-self: center; background: var(--card); color: var(--fg); border-color: var(--card); }
   .vs-hint {
     position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); padding: 0.45rem 0.9rem; border-radius: 6px;
@@ -201,7 +209,7 @@ permalink: /values/
       <li><strong>Undo:</strong> swipe the card up, or press ↑.</li>
       <li><strong>Change your mind:</strong> tap any sorted card, then choose its new pile.</li>
       <li><strong>Narrow down:</strong> keep up to 25 of your very important cards, then 10, then 5. Fewer is fine.</li>
-      <li><strong>Finish:</strong> rate how much you’re living each of your top values. You can share a link to them, or open a one-screen view to screenshot.</li>
+      <li><strong>Finish:</strong> rate how much you’re living each of your top values. You can share them as a link or an image.</li>
     </ul>
     <button type="button" class="main-btn" id="vs-close">Got it</button>
   </dialog>
@@ -626,10 +634,90 @@ permalink: /values/
     document.documentElement.style.overflow = '';
   }
 
+  const heading = cards => cards.length === 1 ? 'Top Value' : 'Top Values';
+
+  function wrap(ctx, text, width) {
+    const lines = [''];
+    text.split(' ').forEach(word => {
+      const next = (lines[lines.length - 1] + ' ' + word).trim();
+      if (lines[lines.length - 1] && ctx.measureText(next).width > width) lines.push(word);
+      else lines[lines.length - 1] = next;
+    });
+    return lines;
+  }
+
+  // Draws the top values as a PNG cropped to its content, with no buttons or status bar.
+  async function drawImage(cards) {
+    const serif = 'Spectral, Georgia, serif', sans = getComputedStyle($('title').parentNode.parentNode).fontFamily;
+    try { await document.fonts.load('600 60px Spectral'); await document.fonts.load('700 60px Spectral'); } catch (e) {}
+    const css = getComputedStyle(document.documentElement);
+    const color = v => css.getPropertyValue(v).trim();
+    const canvas = el('canvas', { width: 1080, height: 10 });
+    const ctx = canvas.getContext('2d');
+    const edge = 56, inset = 44, width = canvas.width - 2 * edge;
+
+    let y = 236;
+    const blocks = cards.map(([name, desc, area]) => {
+      const rows = [];
+      let h = 34;
+      const add = (text, font, line, paint) => {
+        if (!text) return;
+        ctx.font = font;
+        wrap(ctx, text, width - 2 * inset).forEach(t => { rows.push([t, font, h + line * 0.76, paint]); h += line; });
+      };
+      add(name, '600 52px ' + serif, 64, '--fg');
+      if (area) add(desc, '36px ' + sans, 48, '--fg');
+      h += 6;
+      add(AREAS[area], '30px ' + sans, 40, '--muted');
+      const block = { top: y, height: h + 24, rows, fill: color(area ? '--' + area : '--card') };
+      y += block.height + 24;
+      return block;
+    });
+
+    canvas.height = y - 24 + edge;
+    ctx.fillStyle = color('--panel');
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = color('--on-panel');
+    ctx.textAlign = 'center';
+    ctx.font = '700 80px ' + serif;
+    ctx.fillText('My ' + heading(cards), canvas.width / 2, 120);
+    ctx.font = '38px ' + sans;
+    ctx.fillText('brad.tj/values', canvas.width / 2, 186);
+    ctx.textAlign = 'left';
+    blocks.forEach(b => {
+      ctx.fillStyle = b.fill;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(edge, b.top, width, b.height, 10);
+      else ctx.rect(edge, b.top, width, b.height);
+      ctx.fill();
+      b.rows.forEach(([text, font, dy, paint]) => {
+        ctx.font = font;
+        ctx.fillStyle = color(paint);
+        ctx.fillText(text, edge + inset, b.top + dy);
+      });
+    });
+    return new Promise((done, fail) => canvas.toBlob(b => b ? done(b) : fail(new Error('No image')), 'image/png'));
+  }
+
+  async function copyImage(button) {
+    const image = drawImage(state.top.map(card));
+    button.textContent = 'Copying…';
+    try {
+      // Safari only allows this if the unfinished image is handed over straight away.
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+      button.textContent = 'Image copied';
+      setTimeout(() => { button.textContent = 'Copy image'; }, 2000);
+    } catch (e) {
+      button.textContent = 'Copy image';
+      const src = URL.createObjectURL(await image);
+      openPoster(el('div', { className: 'vs-sheet' }, [el('img', { src, alt: 'My top values' })]), 'Press and hold the image to copy it');
+    }
+  }
+
   function showPoster(cards, mine) {
-    const count = cards.length === 1 ? 'top value' : 'top ' + cards.length + ' values';
     const sheet = el('div', { className: 'vs-sheet' }, [
-      el('h2', { textContent: mine ? 'My ' + count : count.charAt(0).toUpperCase() + count.slice(1) }),
+      el('h2', { textContent: (mine ? 'My ' : '') + heading(cards) }),
+      el('p', { className: 'site', textContent: 'brad.tj/values' }),
       ...cards.map(([name, desc, area]) => {
         const c = el('div', { className: 'vs-full' }, [
           el('span', { className: 'name', textContent: name }),
@@ -639,14 +727,17 @@ permalink: /values/
         c.style.background = area ? 'var(--' + area + ')' : 'var(--card)';
         return c;
       }),
-      mine ? el('p', { className: 'site', textContent: 'brad.tj/values' })
-        : el('button', { type: 'button', className: 'main-btn', textContent: 'Sort your own values', onclick: () => {
-          try { history.replaceState(null, '', location.pathname); } catch (e) {}
-          closePoster();
-        } })
+      ...(mine ? [] : [el('button', { type: 'button', className: 'main-btn', textContent: 'Sort your own values', onclick: () => {
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+        closePoster();
+      } })])
     ]);
-    $('poster').replaceChildren(sheet, ...(mine ? [el('div', { className: 'vs-hint', textContent: 'Tap anywhere to go back' })] : []));
-    $('poster').onclick = mine ? closePoster : null;
+    openPoster(sheet, mine ? 'Tap anywhere to go back' : '');
+  }
+
+  function openPoster(sheet, hint) {
+    $('poster').replaceChildren(sheet, ...(hint ? [el('div', { className: 'vs-hint', textContent: hint })] : []));
+    $('poster').onclick = hint ? closePoster : null;
     $('poster').hidden = false;
     document.documentElement.style.overflow = 'hidden';
   }
@@ -674,6 +765,7 @@ permalink: /values/
     const button = (text, cls, onclick) => el('button', { type: 'button', className: cls, textContent: text, onclick });
     const actions = el('div', { className: 'vs-actions' }, [
       button('Share link', 'main-btn', e => share(e.currentTarget)),
+      button('Copy image', 'main-btn plain', e => copyImage(e.currentTarget)),
       button('Screenshot view', 'main-btn plain', () => showPoster(state.top.map(card), true)),
       button('Copy as text', 'text-btn', e => copy(e.currentTarget)),
       button('Back', 'text-btn', goBack)
