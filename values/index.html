@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Values Card Sort
-description: Sort 61 values, see them all as you go, and narrow them down to your top five.
+description: Sort 62 values, see them all as you go, and narrow them down to your top five.
 permalink: /values/
 ---
 <style>
@@ -96,6 +96,17 @@ permalink: /values/
   .vs-card.swipe { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
   .vs-card .name { font-family: "Spectral", Georgia, serif; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
   .vs-card .muted { line-height: 1.4; }
+  .vs-card textarea, .vs-card input, .vs-edit textarea, .vs-edit input {
+    display: block; width: 100%; margin-top: 0.3rem; padding: 0.4rem 0.55rem; resize: none; font: inherit; font-size: 1rem; line-height: 1.35;
+    color: inherit; background: var(--accent-bg); border: 1px dashed var(--muted); border-radius: 5px; cursor: text; user-select: text; -webkit-user-select: text;
+  }
+  .vs-card input.name { margin-top: 0; padding: 0.1rem 0.55rem; font-family: "Spectral", Georgia, serif; font-size: 1.35rem; font-weight: 600; }
+  .vs-edit { max-width: 24rem; }
+  .vs-slot { position: relative; display: flex; }
+  .vs-slot .vs-full { flex: 1; min-width: 0; padding-bottom: 2.2rem; }
+  .vs-slot .text-btn { position: absolute; right: 0.3rem; bottom: 0.1rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+  .vs-grid.brief .vs-slot .vs-full { padding-bottom: 0.6rem; }
+  .vs-grid.brief .vs-slot .text-btn { display: none; }
   .vs .area { margin-top: auto; padding-top: 0.4rem; font-size: 0.75rem; line-height: 1.3; color: var(--muted); }
   .vs-place { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
   .vs-place button {
@@ -117,6 +128,7 @@ permalink: /values/
     #vs-place { grid-column: 1; grid-row: 3; }
     .vs-inner > .vs-up { grid-column: 2; grid-row: 3; margin: 0 0 0 0.75rem; padding-left: 0.75rem; border-left: 2px dotted rgba(255, 255, 255, 0.5); }
     .vs-ask { grid-row: 3; }
+    #vs-peek { grid-row: 4; justify-content: center; }
     .vs-go { grid-row: 4; }
     .vs-stack .vs-chip { padding-left: 0.65rem; padding-right: 0.4rem; font-size: 0.88rem; }
     .vs-pile[data-pile="maybe"] { position: relative; }
@@ -124,6 +136,7 @@ permalink: /values/
   }
   .vs-ask { padding: 0.1rem 0 0.8rem; font-family: "Spectral", Georgia, serif; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
   .vs-ask small { display: block; margin-top: 0.15rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 0.85rem; font-weight: 400; line-height: 1.35; opacity: 0.9; }
+  .vs-dock .vs-card:not(.swipe) { margin-bottom: 0.8rem; }
   .vs-go { display: flex; align-items: center; gap: 1rem; }
   .vs-go .status { font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
   .vs .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -174,7 +187,7 @@ permalink: /values/
   .vs-aside { margin-top: 1.75rem; }
   .vs-aside summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
   .vs-aside h2 { margin-top: 1rem; color: var(--muted); font-weight: 600; }
-  .vs-aside .vs-chip { background: none; color: var(--muted); font-size: 0.88rem; padding: 0.25rem 0.55rem; }
+  .vs-aside .vs-chip { background: none !important; color: var(--muted); font-size: 0.88rem; padding: 0.25rem 0.55rem; }
 
   .vs-add { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
   .vs-add input {
@@ -248,7 +261,7 @@ permalink: /values/
       <button type="button" class="x" id="vs-x" aria-label="Close">✕</button>
     </div>
     <div class="body">
-      <p>Work out what matters most to you by sorting 61 values down to your top five.</p>
+      <p>Work out what matters most to you by sorting 62 values down to your top five.</p>
       <p><strong>Go with your first reaction.</strong> Choose what matters to <em>you</em>, not what you think should. Don’t overthink it, it’s just for you.</p>
       <p>Swipe each card<span class="keys">, or press an arrow key</span>:</p>
       <div class="vs-compass">
@@ -275,7 +288,9 @@ permalink: /values/
       </div>
       <div class="vs-card" id="vs-card">
         <p class="name" id="vs-name"></p>
+        <input type="text" class="name" id="vs-rename" maxlength="40" aria-label="Name of your value" autocomplete="off" enterkeyhint="next" hidden>
         <p class="muted" id="vs-desc"></p>
+        <textarea id="vs-note" rows="2" enterkeyhint="done" maxlength="140" placeholder="What does this mean to you? (optional)" aria-label="Describe your value" hidden></textarea>
         <p class="area" id="vs-area"></p>
       </div>
       <div class="vs-place" id="vs-place">
@@ -284,7 +299,11 @@ permalink: /values/
         <button type="button" data-pile="very">Very<span class="long"> important</span> <i>→</i></button>
       </div>
       <p class="vs-ask" id="vs-ask">What matters to you for its own sake?<small>If it gave you nothing else, would you still pursue it?</small></p>
-      <div class="vs-go">
+      <div class="vs-go" id="vs-peek" hidden>
+        <button type="button" class="main-btn" id="vs-add-back">Add back to list</button>
+        <button type="button" class="text-btn" id="vs-close-peek">Close</button>
+      </div>
+      <div class="vs-go" id="vs-go">
         <button type="button" class="main-btn" id="vs-next"></button>
         <span class="status" id="vs-status" role="status"></span>
       </div>
@@ -308,7 +327,7 @@ permalink: /values/
   </div>
   <p class="muted vs-credit">
     Your answers stay in this browser.
-    The 61 values follow the combined deck in <a href="https://psychmap.app/tools#/values">Psychmap's card sort</a>, which draws on Miller et al., Russ Harris and Schwartz. The descriptions have been reworded.
+    The values follow the 61-card combined deck in <a href="https://psychmap.app/tools#/values">Psychmap's card sort</a>, which draws on Miller et al., Russ Harris and Schwartz, plus “Connecting deeply”. The descriptions have been reworded.
   </p>
 </div>
 
@@ -376,7 +395,8 @@ permalink: /values/
     ['Forgiving', 'Letting go of grudges, against myself as well as others', 'F'],
     ['Reciprocating', 'Keeping my relationships fair, with give and take on both sides', 'F'],
     ['Achieving', 'Accomplishing things I’m proud of', 'W'],
-    ['Building friendships', 'Making and keeping close, supportive friendships', 'F']
+    ['Building friendships', 'Making and keeping close, supportive friendships', 'F'],
+    ['Connecting deeply', 'Being curious about and tuned in to people’s inner lives', 'F']
   ];
   const AREAS = {
     H: 'Health & body', C: 'Community & spirituality', F: 'Family & relationships',
@@ -390,16 +410,40 @@ permalink: /values/
   const $ = id => document.getElementById('vs-' + id);
 
   const fresh = () => ({
-    stage: 'sort', own: [], shut: {}, path: [], picks: {}, top: [], ratings: {},
+    stage: 'sort', deck: DECK.length, own: [], ownDesc: {}, shut: {}, path: [], picks: {}, top: [], ratings: {},
     piles: { very: [], some: [], not: [], maybe: [], todo: shuffle(DECK.map((_, i) => i)) }
   });
 
   let state = load() || fresh();
   state.shut = state.shut || {};
+  state.ownDesc = state.ownDesc || {};
   state.piles.maybe = state.piles.maybe || [];
+  growDeck();
   let focus = null;    // an already-sorted value being reconsidered
   let history = [];
   let message = '';
+
+  // People's own values are numbered after the deck, so they shift along when the deck grows.
+  function growDeck() {
+    const old = state.deck || 61, extra = DECK.length - old;
+    state.deck = DECK.length;
+    if (!extra) return;
+    const renumber = change => {
+      const list = ids => ids.map(change);
+      Object.keys(state.piles).forEach(p => { state.piles[p] = list(state.piles[p]); });
+      Object.keys(state.picks).forEach(t => { state.picks[t] = list(state.picks[t]); });
+      state.top = list(state.top);
+      state.ratings = Object.fromEntries(Object.entries(state.ratings).map(([id, r]) => [change(+id), r]));
+    };
+    renumber(id => id >= old ? id + extra : id);
+    for (let id = old; id < DECK.length; id++) {
+      // Someone may have added this value themselves. Theirs becomes the deck card, unless they described it.
+      const mine = state.own.findIndex((name, i) => name.toLowerCase() === DECK[id][0].toLowerCase()
+        && Object.values(state.piles).flat().includes(DECK.length + i));
+      if (mine < 0) state.piles.todo.push(id);
+      else if (!state.ownDesc[mine]) renumber(x => x === DECK.length + mine ? id : x);
+    }
+  }
 
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
@@ -420,7 +464,7 @@ permalink: /values/
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  const card = id => id < DECK.length ? DECK[id] : [state.own[id - DECK.length], 'A value you added'];
+  const card = id => id < DECK.length ? DECK[id] : [state.own[id - DECK.length], state.ownDesc[id - DECK.length] || ''];
   const pileOf = id => Object.keys(PILES).find(p => state.piles[p].includes(id));
 
   // "Being" on every chip makes the piles hard to scan, so only the card shows it.
@@ -441,6 +485,23 @@ permalink: /values/
     const c = el('button', { type: 'button', className: 'vs-chip ' + (cls || ''), textContent: short(id), title: card(id)[1], onclick });
     c.style.background = tint(id);
     return c;
+  }
+
+  // People's own values show their name and meaning as text boxes on the card.
+  function editable(id) {
+    const mine = id != null && id >= DECK.length;
+    $('name').hidden = $('desc').hidden = mine;
+    $('rename').hidden = $('note').hidden = !mine;
+    if (!mine) return;
+    $('rename').value = card(id)[0];
+    $('note').value = card(id)[1];
+  }
+
+  function setOwn(id, name, desc) {
+    const clean = text => text.replace(/\s+/g, ' ').trim();
+    if (clean(name)) state.own[id - DECK.length] = clean(name);
+    state.ownDesc[id - DECK.length] = clean(desc);
+    save();
   }
 
   function dress(id) {
@@ -472,8 +533,9 @@ permalink: /values/
 
   // ---------- sorting ----------
   function renderSort() {
+    $('sort').append($('add'));
     const { piles } = state;
-    const total = DECK.length + state.own.length;
+    const total = Object.values(piles).flat().length;
     const waiting = piles.todo.length;
     const done = total - waiting - piles.maybe.length;
     const id = currentId();
@@ -503,8 +565,11 @@ permalink: /values/
     $('undo').replaceChildren(focus != null ? 'Cancel' : '↶ Undo', el('kbd', { textContent: 'Backspace' }));
     $('undo').disabled = focus == null && !history.length;
     $('card').hidden = false;
+    $('peek').hidden = true;
+    $('go').hidden = false;
     $('card').classList.add('swipe');
     dress(id);
+    editable(id);
 
     $('piles').replaceChildren(...['not', 'some', 'very', 'maybe'].map(p => {
       const chips = piles[p].map((x, i) => {
@@ -543,6 +608,7 @@ permalink: /values/
   const pool = () => state.path.length > 1 ? state.picks[state.path[state.path.length - 2]] : state.piles.very;
 
   function advance(values) {
+    peeking = null;
     const last = target() || Infinity;
     const next = TARGETS.find(t => t < last && values.length > t);
     message = '';
@@ -560,6 +626,7 @@ permalink: /values/
   }
 
   function goBack() {
+    peeking = null;
     message = '';
     if (state.stage === 'final' && state.path.length) state.stage = 'narrow';
     else {
@@ -571,6 +638,7 @@ permalink: /values/
   }
 
   function toggle(id) {
+    peeking = null;
     const t = target();
     const picks = state.picks[t];
     message = '';
@@ -578,6 +646,42 @@ permalink: /values/
     else if (picks.length < t) picks.push(id);
     else message = 'That’s ' + t + ' already. Tap one to drop it first.';
     render();
+  }
+
+  // Shows a set-aside value on the card in the green panel, to read before adding it back.
+  let peeking = null, added = null;
+  function peek(id) {
+    peeking = id;
+    message = '';
+    render();
+  }
+
+  const nextStep = () => state.picks[target()].length >= target() ? 'Drop one to make room for it.' : 'Tap it to keep it.';
+
+  // Brings a set-aside value back into the running, whichever pile or step it dropped out of.
+  function bringBack(id) {
+    peeking = null;
+    const from = pileOf(id);
+    if (from !== 'very') {
+      state.piles[from] = state.piles[from].filter(x => x !== id);
+      state.piles.very.unshift(id);
+    }
+    state.path.slice(0, -1).forEach(step => {
+      if (!state.picks[step].includes(id)) state.picks[step].unshift(id);
+    });
+    render();
+    $('status').textContent = short(id) + ' is back in the list. ' + nextStep();
+    window.scrollTo(0, 0);
+  }
+
+  let showAside = false;
+  function swapIn() {
+    if (!state.path.length) { goBack(); return; }
+    showAside = true;
+    goBack();
+    const list = $('narrow').querySelector('details');
+    list.style.scrollMarginTop = $('dock').offsetHeight + 8 + 'px';
+    list.scrollIntoView();
   }
 
   function renderNarrow() {
@@ -593,9 +697,25 @@ permalink: /values/
     $('next').hidden = false;
     $('undo').textContent = 'Back';
     $('undo').disabled = false;
-    $('card').hidden = true;
+    if (peeking != null && !state.path.length) peeking = null;
+    const reading = peeking != null;
+    $('card').hidden = !reading;
+    $('peek').hidden = !reading;
+    $('go').hidden = reading;
+    $('card').classList.remove('swipe');
+    if (reading) {
+      $('name').textContent = card(peeking)[0];
+      $('desc').textContent = card(peeking)[1];
+      dress(peeking);
+      editable(peeking);
+      // A value they've just added is already in the list, so it only needs describing.
+      const listed = values.includes(peeking);
+      $('add-back').hidden = listed;
+      $('close-peek').textContent = listed ? 'Done' : 'Close';
+      $('close-peek').className = listed ? 'main-btn' : 'text-btn';
+    }
     $('unsure').hidden = true;
-    $('ask').hidden = t > 10;
+    $('ask').hidden = reading || t > 10;
     $('next').disabled = !picks.length;
     $('next').textContent = picks.length ? 'Continue with ' + picks.length : 'Continue';
 
@@ -608,7 +728,10 @@ permalink: /values/
       ]);
       c.style.background = tint(x) || 'var(--card)';
       c.setAttribute('aria-pressed', picks.includes(x));
-      return c;
+      if (x < DECK.length) return c;
+      const edit = el('button', { type: 'button', className: 'text-btn', textContent: 'Edit', onclick: () => { added = null; peek(x); } });
+      edit.setAttribute('aria-label', 'Edit ' + name);
+      return el('div', { className: 'vs-slot' }, [c, edit]);
     });
 
     // Everything already set aside stays listed, grouped by where it dropped out.
@@ -618,16 +741,17 @@ permalink: /values/
       const before = i ? state.picks[state.path[i - 1]] : state.piles.very;
       groups.push(['Not in your ' + prev, before.filter(x => !state.picks[prev].includes(x))]);
     });
-    groups.push([PILES.some, state.piles.some], [PILES.not, state.piles.not]);
+    groups.push(['Not sorted yet', state.piles.todo], [PILES.some, state.piles.some], [PILES.not, state.piles.not]);
 
     const old = $('narrow').querySelector('details');
-    const aside = el('details', { className: 'vs-aside', open: old ? old.open : window.innerWidth > 700 }, [
+    const aside = el('details', { className: 'vs-aside', open: showAside || (old ? old.open : window.innerWidth > 700) }, [
       el('summary', { textContent: 'Set aside so far' }),
       ...groups.filter(g => g[1].length).flatMap(([label, ids]) => [
-        el('h2', { textContent: label + ' ' + ids.length }),
-        el('div', { className: 'vs-chips' }, ids.map(x => el('span', { className: 'vs-chip', textContent: short(x), title: card(x)[1] })))
+        el('h2', { textContent: label }),
+        el('div', { className: 'vs-chips' }, ids.map(x => chip(x, () => peek(x), x === peeking ? 'current' : '')))
       ])
     ]);
+    showAside = false;
     const view = el('button', { type: 'button', className: 'text-btn', textContent: state.brief ? 'Show descriptions' : 'Hide descriptions' });
     view.onclick = () => {
       state.brief = !state.brief;
@@ -635,7 +759,7 @@ permalink: /values/
       $('narrow').querySelector('.vs-view button').focus({ preventScroll: true });
     };
     $('narrow').replaceChildren(el('div', { className: 'vs-view' }, [view]),
-      el('div', { className: 'vs-grid' + (state.brief ? ' brief' : '') }, cards), aside);
+      el('div', { className: 'vs-grid' + (state.brief ? ' brief' : '') }, cards), $('add'), aside);
   }
 
   // ---------- results ----------
@@ -667,14 +791,15 @@ permalink: /values/
   // The link holds only the top values. Ratings and piles stay private.
   function shareLink() {
     return 'https://brad.tj/values/#top.' + state.top.map(id => id < DECK.length ? id
-      : '_' + encodeURIComponent(card(id)[0]).replace(/\./g, '%2E')).join('.');
+      : '_' + card(id).slice(0, 2).filter(Boolean).map(part =>
+        encodeURIComponent(part.trim()).replace(/\./g, '%2E').replace(/~/g, '%7E')).join('~')).join('.');
   }
 
   function readLink() {
     if (!location.hash.startsWith('#top.')) return [];
     try {
       return location.hash.slice(5).split('.').slice(0, 5).map(t => t[0] === '_'
-        ? [decodeURIComponent(t.slice(1)).slice(0, 40), ''] : /^\d+$/.test(t) && DECK[t]).filter(c => c && c[0]);
+        ? t.slice(1).split('~').concat('').slice(0, 2).map((part, i) => decodeURIComponent(part).slice(0, i ? 140 : 40)) : /^\d+$/.test(t) && DECK[t]).filter(c => c && c[0]);
     } catch (e) { return []; }
   }
 
@@ -732,7 +857,7 @@ permalink: /values/
         wrap(ctx, text, width - 2 * inset).forEach(t => { rows.push([t, font, h + line * 0.76, paint]); h += line; });
       };
       add(name, '600 52px ' + serif, 64, '--fg');
-      if (area) add(desc, '36px ' + sans, 48, '--fg');
+      add(desc, '36px ' + sans, 48, '--fg');
       h += 6;
       add(AREAS[area], '30px ' + sans, 40, '--muted');
       const block = { top: y, height: h + 24, rows, fill: color(area ? '--' + area : '--card') };
@@ -787,7 +912,7 @@ permalink: /values/
       ...cards.map(([name, desc, area]) => {
         const c = el('div', { className: 'vs-full' }, [
           el('span', { className: 'name', textContent: name }),
-          el('span', { className: 'desc', textContent: area ? desc : '' }),
+          el('span', { className: 'desc', textContent: desc }),
           el('span', { className: 'area', textContent: AREAS[area] || '' })
         ]);
         c.style.background = area ? 'var(--' + area + ')' : 'var(--card)';
@@ -829,6 +954,16 @@ permalink: /values/
     if (!seen && !started && !$('help').open) showHelp();
   }
 
+  const button = (text, cls, onclick) => el('button', { type: 'button', className: cls, textContent: text, onclick });
+
+  function editForm(id) {
+    const name = el('input', { type: 'text', maxLength: 40, value: card(id)[0], ariaLabel: 'Name of your value' });
+    const desc = el('textarea', { rows: 2, maxLength: 140, value: card(id)[1], placeholder: 'What does this mean to you? (optional)', ariaLabel: 'Describe your value' });
+    const done = () => { setOwn(id, name.value, desc.value); render(); };
+    name.onkeydown = desc.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); done(); } };
+    return el('div', { className: 'vs-edit' }, [name, desc, button('Done', 'text-btn', done)]);
+  }
+
   function renderFinal() {
     $('title').textContent = state.top.length === 1 ? 'Your top value' : 'Your top ' + state.top.length;
     $('intro').textContent = 'Rate how much you’re living each one at the moment.';
@@ -839,16 +974,18 @@ permalink: /values/
       const range = el('input', { type: 'range', min: 0, max: 10, step: 1, value: r == null ? 5 : r });
       range.oninput = () => { state.ratings[id] = +range.value; out.textContent = range.value + '/10'; save(); };
       range.onclick = range.oninput;
+      const words = el('div', {}, [el('p', { className: 'name', textContent: card(id)[0] }), el('p', { className: 'muted', textContent: card(id)[1] })]);
+      if (id >= DECK.length) words.append(button('Edit', 'text-btn', () => words.replaceWith(editForm(id))));
       return el('li', {}, [
-        el('div', {}, [el('p', { className: 'name', textContent: card(id)[0] }), el('p', { className: 'muted', textContent: card(id)[1] })]),
+        words,
         el('label', {}, ['Living it', range, out])
       ]);
     });
-    const button = (text, cls, onclick) => el('button', { type: 'button', className: cls, textContent: text, onclick });
     const actions = el('div', { className: 'vs-actions' }, [
       button('Share link', 'main-btn', e => share(e.currentTarget)),
       button('Copy image', 'main-btn plain', e => copyImage(e.currentTarget)),
       button('Screenshot view', 'main-btn plain', () => showPoster(state.top.map(card), true)),
+      button('Swap in another value', 'main-btn plain', swapIn),
       button('Copy as text', 'text-btn', e => copy(e.currentTarget)),
       button('Back', 'text-btn', goBack)
     ]);
@@ -868,9 +1005,10 @@ permalink: /values/
 
   function undo() {
     if (!history.length) return;
-    const { shut, brief } = state;
+    const { shut, brief, own, ownDesc } = state;
     state = JSON.parse(history.pop());
-    Object.assign(state, { shut, brief });
+    Object.assign(state, { shut, brief, ownDesc });
+    state.own = state.own.map((_, i) => own[i]);
     focus = null;
     message = 'Undone';
     render();
@@ -910,7 +1048,7 @@ permalink: /values/
     if (dir) choose(DIRECTIONS[dir]);
   }
   $('card').onpointerdown = e => {
-    if (state.stage !== 'sort' || e.button) return;
+    if (state.stage !== 'sort' || e.button || e.target.matches('input, textarea')) return;
     drag = { x: e.clientX, y: e.clientY };
     $('card').setPointerCapture(e.pointerId);
   };
@@ -936,16 +1074,46 @@ permalink: /values/
     e.preventDefault();
     const name = $('own').value.trim();
     if (!name) return;
-    remember();
+    const id = DECK.length + state.own.length;
+    const narrowing = state.stage === 'narrow';
+    if (!narrowing) remember();
     state.own.push(name);
-    state.piles.todo.unshift(DECK.length + state.own.length - 1);
+    delete state.ownDesc[state.own.length - 1];
     focus = null;
     message = '';
     $('own').value = '';
-    $('own').blur();
-    render();
+    added = id;
+    if (narrowing) {
+      state.piles.very.unshift(id);
+      state.path.slice(0, -1).forEach(step => state.picks[step].unshift(id));
+      peek(id);
+      window.scrollTo(0, 0);
+    } else {
+      state.piles.todo.unshift(id);
+      render();
+    }
+    $('note').focus({ preventScroll: true });
   };
 
+  $('add-back').onclick = () => bringBack(peeking);
+  $('close-peek').onclick = () => {
+    const id = peeking, isNew = id === added;
+    peek(null);
+    if (isNew) $('status').textContent = short(id) + ' is in the list. ' + nextStep();
+  };
+  $('rename').oninput = $('note').oninput = () =>
+    setOwn(state.stage === 'narrow' ? peeking : currentId(), $('rename').value, $('note').value);
+  $('rename').onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('note').focus(); }
+  };
+  $('note').onkeydown = e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    $('note').blur();
+    if (state.stage === 'narrow') $(pool().includes(peeking) ? 'close-peek' : 'add-back').click();
+    else if (focus != null) { focus = null; render(); }
+    else choose('very');    // they wrote it themselves, so it starts at the top
+  };
   $('how').onclick = showHelp;
   $('close').onclick = $('x').onclick = () => $('help').close();
   $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
@@ -971,8 +1139,11 @@ permalink: /values/
   };
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && peeking != null && state.stage === 'narrow') { peek(null); return; }
     if (!$('poster').hidden) { if (e.key === 'Escape' && $('poster').onclick) closePoster(); return; }
-    if (state.stage !== 'sort' || $('help').open || e.target.matches('input, textarea')) return;
+    if (state.stage !== 'sort' || $('help').open) return;
+    const blank = e.target === $('note') && !$('note').value && e.key.startsWith('Arrow');
+    if (e.target.matches('input, textarea') && !blank) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); $('undo').click(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const pile = DIRECTIONS[e.key.replace('Arrow', '').toLowerCase()];
