@@ -199,9 +199,6 @@ permalink: /values/
   .vs-top { list-style: none; margin: 1.25rem 0; padding: 0; max-width: 40rem; }
   .vs-top li { margin: 0; padding: 0.9rem 0; border-top: 1px solid var(--border); }
   .vs-top .name { font-family: "Spectral", Georgia, serif; font-size: 1.35rem; font-weight: 600; line-height: 1.3; }
-  .vs-top label { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7rem; margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
-  .vs-top input[type="range"] { flex: 1; min-width: 9rem; height: 2rem; accent-color: var(--link); }
-  .vs-top output { min-width: 3.2rem; color: var(--fg); font-variant-numeric: tabular-nums; }
   .vs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.25rem; }
   .vs-actions .main-btn.plain { background: var(--card); color: var(--fg); border-color: var(--border); }
   .vs-poster { position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--panel); color: var(--on-panel); }
@@ -410,7 +407,7 @@ permalink: /values/
   const $ = id => document.getElementById('vs-' + id);
 
   const fresh = () => ({
-    stage: 'sort', deck: DECK.length, own: [], ownDesc: {}, shut: {}, path: [], picks: {}, top: [], ratings: {},
+    stage: 'sort', deck: DECK.length, own: [], ownDesc: {}, shut: {}, path: [], picks: {}, top: [],
     piles: { very: [], some: [], not: [], maybe: [], todo: shuffle(DECK.map((_, i) => i)) }
   });
 
@@ -433,7 +430,6 @@ permalink: /values/
       Object.keys(state.piles).forEach(p => { state.piles[p] = list(state.piles[p]); });
       Object.keys(state.picks).forEach(t => { state.picks[t] = list(state.picks[t]); });
       state.top = list(state.top);
-      state.ratings = Object.fromEntries(Object.entries(state.ratings).map(([id, r]) => [change(+id), r]));
     };
     renumber(id => id >= old ? id + extra : id);
     for (let id = old; id < DECK.length; id++) {
@@ -766,8 +762,7 @@ permalink: /values/
   function summary() {
     const lines = ['My top values, ' + new Date().toLocaleDateString()];
     state.top.forEach(id => {
-      const r = state.ratings[id];
-      lines.push('- ' + card(id)[0] + (r == null ? '' : ' (living it: ' + r + '/10)'));
+      lines.push('- ' + card(id)[0]);
     });
     state.path.slice(0, -1).reverse().forEach(t =>
       lines.push('', 'Top ' + state.picks[t].length + ': ' + state.picks[t].map(short).join(', ')));
@@ -788,7 +783,7 @@ permalink: /values/
     }
   }
 
-  // The link holds only the top values. Ratings and piles stay private.
+  // The link holds only the top values. The piles stay private.
   function shareLink() {
     return 'https://brad.tj/values/#top.' + state.top.map(id => id < DECK.length ? id
       : '_' + card(id).slice(0, 2).filter(Boolean).map(part =>
@@ -966,20 +961,12 @@ permalink: /values/
 
   function renderFinal() {
     $('title').textContent = state.top.length === 1 ? 'Your top value' : 'Your top ' + state.top.length;
-    $('intro').textContent = 'Rate how much you’re living each one at the moment.';
+    $('intro').textContent = '';
 
     const rows = state.top.map(id => {
-      const r = state.ratings[id];
-      const out = el('output', { textContent: r == null ? 'Not rated' : r + '/10' });
-      const range = el('input', { type: 'range', min: 0, max: 10, step: 1, value: r == null ? 5 : r });
-      range.oninput = () => { state.ratings[id] = +range.value; out.textContent = range.value + '/10'; save(); };
-      range.onclick = range.oninput;
       const words = el('div', {}, [el('p', { className: 'name', textContent: card(id)[0] }), el('p', { className: 'muted', textContent: card(id)[1] })]);
       if (id >= DECK.length) words.append(button('Edit', 'text-btn', () => words.replaceWith(editForm(id))));
-      return el('li', {}, [
-        words,
-        el('label', {}, ['Living it', range, out])
-      ]);
+      return el('li', {}, [words]);
     });
     const actions = el('div', { className: 'vs-actions' }, [
       button('Share link', 'main-btn', e => share(e.currentTarget)),
