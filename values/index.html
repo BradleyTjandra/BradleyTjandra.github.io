@@ -18,21 +18,40 @@ permalink: /values/
       --H: #56481f; --C: #22494a; --F: #2d4a33; --P: #453859; --W: #2f4160; --L: #5c3a30;
     }
   }
-  div.content { max-width: 54rem; }
+  div.content { max-width: 64rem; }
   .vs { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   .vs [hidden] { display: none !important; }
   .vs h1 { margin: 0 0 0.3rem; font-family: "Spectral", Georgia, serif; }
   .vs-title-row { position: relative; z-index: 0; color: var(--on-panel); padding: 0.9rem 0 0.3rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
   .vs-title-row .text-btn { flex: none; color: var(--on-panel) !important; text-decoration: underline; text-underline-offset: 0.2em; }
   .vs-help {
-    max-width: 27rem; width: calc(100% - 2.5rem); max-height: 85vh; overflow: auto; padding: 1.3rem 1.4rem;
+    max-width: 25rem; width: calc(100% - 2.5rem); max-height: 85vh; padding: 0; overflow: hidden;
     background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 14px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
   }
+  /* Only the middle scrolls, so the close buttons are always in view. */
+  .vs-help[open] { display: flex; flex-direction: column; }
   .vs-help::backdrop { background: rgba(30, 20, 10, 0.45); }
+  .vs-help .head { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.6rem 0.4rem 1.4rem; }
   .vs-help h2 { font-family: "Spectral", Georgia, serif; font-size: 1.35rem !important; }
-  .vs-help ul { margin: 0.7rem 0 1.1rem; padding-left: 1.2rem; font-size: 0.95rem; line-height: 1.5; }
-  .vs-help li { margin: 0.45rem 0; }
+  .vs-help .x { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 8px; background: none; font-size: 1.1rem; color: var(--muted); }
+  .vs-help .body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 1.4rem 0.9rem; line-height: 1.45; }
+  .vs-help .body p + p { margin-top: 0.7rem; }
+  .vs-help .foot { padding: 0.8rem 1.4rem; border-top: 1px solid var(--border); }
+  .vs-help .foot .main-btn { width: 100%; }
+  .vs-help kbd { padding: 0.1rem 0.4rem; border: 1px solid var(--border); border-radius: 4px; background: var(--accent-bg); font: inherit; font-size: 0.85em; }
+  .vs-help .touch { display: none; }
+  .vs-compass {
+    display: grid; grid-template-columns: 1fr 4rem 1fr; grid-template-areas: ". up ." "left mid right" ". down .";
+    align-items: center; gap: 0.5rem 0.7rem; margin: 1rem 0; font-size: 0.92rem; font-weight: 600; line-height: 1.25; text-align: center;
+  }
+  .vs-compass b { display: block; font-size: 1.2rem; line-height: 1.1; }
+  .vs-compass .up { grid-area: up; white-space: nowrap; justify-self: center; }
+  .vs-compass .left { grid-area: left; }
+  .vs-compass .mid { grid-area: mid; height: 2.9rem; border: 1px solid var(--border); border-radius: 4px; background: var(--P); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15); }
+  .vs-compass .right { grid-area: right; }
+  .vs-compass .down { grid-area: down; justify-self: center; }
+  .vs-compass .down b { float: none; }
   .vs h2 { margin: 0; font-size: 0.95rem; }
   .vs p { margin: 0; }
   .vs button, .vs input { font: inherit; color: inherit; }
@@ -58,14 +77,16 @@ permalink: /values/
   .vs-dock::before { top: -1px; }
   .vs #vs-intro:not(:empty) { margin-top: 1rem; }
   .vs-dock .text-btn, .vs-head, .vs-go .status { color: var(--on-panel) !important; }
-  .vs-dock .text-btn.hit { text-decoration: underline; font-weight: 700; }
   .vs-dock .vs-bar { background: rgba(255, 255, 255, 0.25); }
   .vs-dock .vs-bar span { background: var(--on-panel); }
   .vs-dock .vs-card, .vs-dock .vs-place button { color: var(--fg); }
   .vs-dock .main-btn { background: var(--card); border-color: var(--card); color: var(--fg); }
   .vs-inner { max-width: 36rem; margin: 0 auto; }
-  .vs-head { display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem; color: var(--muted); }
-  .vs-head .text-btn { font-size: 0.85rem; }
+  .vs-head { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.55rem; font-size: 0.85rem; color: var(--muted); }
+  .vs-head .text-btn { min-height: 2.3rem; padding: 0.3rem 0.75rem; background: #bfcd9b; color: #2b2f1c !important; border: 1px solid #bfcd9b; border-radius: 8px; font-size: 0.9rem; font-weight: 600; }
+  .vs-head .text-btn:not(:disabled):hover { background: #cedbaf; }
+  .vs-head kbd { margin-left: 0.5rem; padding: 0.1rem 0.4rem; border-radius: 4px; background: rgba(0, 0, 0, 0.12); font: inherit; font-size: 0.75rem; font-weight: 400; }
+  @media (max-width: 700px), (hover: none) { .vs-head kbd, .vs-help .keys { display: none; } .vs-help .touch { display: inline; } }
   .vs-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
   .vs-bar span { display: block; height: 100%; width: 0; background: var(--link); transition: width 0.2s; }
   .vs-card {
@@ -86,11 +107,28 @@ permalink: /values/
   .vs-dock .vs-place button.hit, .vs-dock .vs-place button:active, .vs-dock .vs-place button[aria-pressed="true"] {
     background: var(--fg); border-color: var(--fg); color: var(--bg);
   }
+  .vs-up { grid-template-columns: 1fr; margin: 0.15rem 0 0.55rem; }
+  .vs-up button { min-height: 2.4rem; }
+  @media (min-width: 701px) {
+    /* One row of buttons in the same order as the piles, with "Not sure yet" set apart. */
+    .vs-inner { display: grid; grid-template-columns: 3fr 1fr; max-width: 46rem; }
+    .vs-inner > * { grid-column: 1 / -1; }
+    .vs-card { grid-row: 2; }
+    #vs-place { grid-column: 1; grid-row: 3; }
+    .vs-inner > .vs-up { grid-column: 2; grid-row: 3; margin: 0 0 0 0.75rem; padding-left: 0.75rem; border-left: 2px dotted rgba(255, 255, 255, 0.5); }
+    .vs-ask { grid-row: 3; }
+    .vs-go { grid-row: 4; }
+    .vs-stack .vs-chip { padding-left: 0.65rem; padding-right: 0.4rem; font-size: 0.88rem; }
+    .vs-pile[data-pile="maybe"] { position: relative; }
+    .vs-pile[data-pile="maybe"]::before { content: ""; position: absolute; top: -3px; bottom: 0; left: -0.8rem; border-left: 2px dotted var(--muted); }
+  }
+  .vs-ask { padding: 0.1rem 0 0.8rem; font-family: "Spectral", Georgia, serif; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+  .vs-ask small { display: block; margin-top: 0.15rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 0.85rem; font-weight: 400; line-height: 1.35; opacity: 0.9; }
   .vs-go { display: flex; align-items: center; gap: 1rem; }
   .vs-go .status { font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
   .vs .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  .vs-piles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .vs-piles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
   .vs-pile { border-top: 3px solid var(--border); padding: 0.6rem 0 0.5rem; min-height: 7rem; }
   .vs-pile[data-pile="very"] { border-color: var(--link); }
   .vs-pile[data-pile="some"] { border-color: var(--muted); }
@@ -98,6 +136,7 @@ permalink: /values/
   .vs-fold { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 0.35rem 0; background: none; border: 0; text-align: left; font-weight: 700 !important; }
   .vs-fold::after { content: "▾"; margin-left: auto; color: var(--muted); font-weight: 400; }
   .vs-fold[aria-expanded="false"]::after { content: "▸"; }
+  .vs-pile[data-pile="maybe"] { border-top-style: dotted; }
   .vs-pile.over { background: var(--accent-bg); }
   .vs-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
   .vs-chip {
@@ -116,7 +155,7 @@ permalink: /values/
   .vs-stack .vs-chip:last-child { margin-bottom: calc(var(--strip) + 0.15rem - var(--tall)); }
   .vs-stack .vs-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vs-chip.current { outline: 2px solid var(--link); color: var(--fg) !important; }
-  .vs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.7rem; }
+  .vs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, calc(50% - 0.35rem)), 1fr)); gap: 0.7rem; }
   .vs-full {
     position: relative; display: flex; flex-direction: column; min-height: 8rem; padding: 0.7rem 0.8rem;
     border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12); text-align: left;
@@ -186,10 +225,11 @@ permalink: /values/
     .vs-card { width: auto; min-height: 7.5rem; margin: 0.15rem 0 0.7rem; }
     .vs-card .name { font-size: 1.35rem; }
     .vs-place .long { display: none; }
+    .vs-pile.empty[data-pile="maybe"] { display: none; }
     .vs-piles { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; }
     .vs-pile { min-height: 0; padding-top: 0; }
     .vs-pile[data-pile="very"] { order: -2; }
-    .vs-pile[data-pile="some"] { order: -1; }
+    .vs-pile[data-pile="maybe"], .vs-pile[data-pile="some"] { order: -1; }
     .vs-pile h2 { position: sticky; top: var(--dock, 0); z-index: 3; background: var(--bg); }
     .vs-stack { --strip: 2rem; }
   }
@@ -203,23 +243,34 @@ permalink: /values/
   </div>
   <p class="muted" id="vs-intro"></p>
   <dialog class="vs-help" id="vs-help" aria-labelledby="vs-help-title">
-    <h2 id="vs-help-title">How it works</h2>
-    <ul>
-      <li><strong>Sort:</strong> put each card in a pile, going with your gut. Tap a button or swipe the card. On a computer, use the ←, ↓ and → keys.</li>
-      <li><strong>Undo:</strong> swipe the card up, or press ↑.</li>
-      <li><strong>Change your mind:</strong> tap any sorted card, then choose its new pile.</li>
-      <li><strong>Narrow down:</strong> keep up to 25 of your very important cards, then 10, then 5. Fewer is fine.</li>
-      <li><strong>Finish:</strong> rate how much you’re living each of your top values. You can share them as a link or an image.</li>
-    </ul>
-    <button type="button" class="main-btn" id="vs-close">Got it</button>
+    <div class="head">
+      <h2 id="vs-help-title">How it works</h2>
+      <button type="button" class="x" id="vs-x" aria-label="Close">✕</button>
+    </div>
+    <div class="body">
+      <p>Work out what matters most to you by sorting 61 values down to your top five.</p>
+      <p>Go with your gut. Swipe each card<span class="keys">, or press an arrow key</span>:</p>
+      <div class="vs-compass">
+        <span class="up"><b>↑</b> Not sure yet</span>
+        <span class="left"><b>←</b> Not so important</span>
+        <span class="mid" aria-hidden="true"></span>
+        <span class="right"><b>→</b> Very important</span>
+        <span class="down"><b>↓</b> Important</span>
+      </div>
+      <p>Made a mistake? <span class="keys">Press <kbd>Backspace</kbd> to undo.</span><span class="touch">Tap <strong>Undo</strong>.</span></p>
+    </div>
+    <div class="foot"><button type="button" class="main-btn" id="vs-close" autofocus>Got it</button></div>
   </dialog>
 
   <section class="vs-dock" id="vs-dock" aria-label="Current value">
     <div class="vs-inner">
       <div class="vs-head">
-        <button type="button" class="text-btn" id="vs-undo">↑ Undo</button>
+        <button type="button" class="text-btn" id="vs-undo">Undo</button>
         <div class="vs-bar"><span id="vs-progress"></span></div>
         <span id="vs-where"></span>
+      </div>
+      <div class="vs-place vs-up" id="vs-unsure">
+        <button type="button" data-pile="maybe"><i>↑</i> Not sure yet</button>
       </div>
       <div class="vs-card" id="vs-card">
         <p class="name" id="vs-name"></p>
@@ -227,10 +278,11 @@ permalink: /values/
         <p class="area" id="vs-area"></p>
       </div>
       <div class="vs-place" id="vs-place">
-        <button type="button" data-pile="not"><i>←</i> Not<span class="long"> important</span></button>
+        <button type="button" data-pile="not"><i>←</i> Not so<span class="long"> important</span></button>
         <button type="button" data-pile="some"><i>↓</i> Important</button>
         <button type="button" data-pile="very">Very<span class="long"> important</span> <i>→</i></button>
       </div>
+      <p class="vs-ask" id="vs-ask">What matters to you for its own sake?<small>If it gave you nothing else, would you still pursue it?</small></p>
       <div class="vs-go">
         <button type="button" class="main-btn" id="vs-next"></button>
         <span class="status" id="vs-status" role="status"></span>
@@ -329,19 +381,21 @@ permalink: /values/
     H: 'Health & body', C: 'Community & spirituality', F: 'Family & relationships',
     P: 'Personal growth', W: 'Work & education', L: 'Leisure & recreation'
   };
-  const PILES = { very: 'Very important', some: 'Important', not: 'Not important', todo: 'Unsorted' };
-  const DIRECTIONS = { left: 'not', down: 'some', right: 'very' };
+  const PILES = { very: 'Very important', some: 'Important', not: 'Not so important', maybe: 'Not sure yet', todo: 'Unsorted' };
+  const DIRECTIONS = { left: 'not', up: 'maybe', down: 'some', right: 'very' };
   const TARGETS = [25, 10, 5];
   const KEY = 'values-sort-v1';
+  const SEEN = 'values-seen-help';
   const $ = id => document.getElementById('vs-' + id);
 
   const fresh = () => ({
     stage: 'sort', own: [], shut: {}, path: [], picks: {}, top: [], ratings: {},
-    piles: { very: [], some: [], not: [], todo: shuffle(DECK.map((_, i) => i)) }
+    piles: { very: [], some: [], not: [], maybe: [], todo: shuffle(DECK.map((_, i) => i)) }
   });
 
   let state = load() || fresh();
   state.shut = state.shut || {};
+  state.piles.maybe = state.piles.maybe || [];
   let focus = null;    // an already-sorted value being reconsidered
   let history = [];
   let message = '';
@@ -398,6 +452,10 @@ permalink: /values/
     if (history.length > 100) history.shift();
   }
 
+  // "Not sure" cards come back, oldest first, once everything else is sorted.
+  const currentId = () => focus != null ? focus
+    : state.piles.todo.length ? state.piles.todo[0] : state.piles.maybe[state.piles.maybe.length - 1];
+
   function place(id, pile) {
     if (id == null) return;
     const from = pileOf(id);
@@ -415,8 +473,9 @@ permalink: /values/
   function renderSort() {
     const { piles } = state;
     const total = DECK.length + state.own.length;
-    const done = total - piles.todo.length;
-    const id = focus != null ? focus : piles.todo[0];
+    const waiting = piles.todo.length;
+    const done = total - waiting - piles.maybe.length;
+    const id = currentId();
     const finished = id == null;
 
     $('title').textContent = 'Your values';
@@ -424,7 +483,8 @@ permalink: /values/
     $('progress').style.width = (100 * done / total) + '%';
     $('where').textContent = finished ? 'All ' + total + ' sorted'
       : focus != null ? 'Now in ' + PILES[pileOf(id)]
-      : (done + 1) + ' of ' + total;
+      : waiting ? (total - waiting + 1) + ' of ' + total
+      : 'Not sure: ' + piles.maybe.length + ' left';
     $('name').textContent = finished ? piles.very.length + ' very important' : card(id)[0];
     $('desc').textContent = !finished ? card(id)[1]
       : piles.very.length ? 'Move anything that looks wrong, then narrow it down.'
@@ -433,16 +493,19 @@ permalink: /values/
     $('place').hidden = finished;
     $('place').querySelectorAll('button').forEach(b =>
       b.setAttribute('aria-pressed', !finished && pileOf(id) === b.dataset.pile));
+    $('ask').hidden = true;
+    $('unsure').hidden = finished;
+    $('unsure').style.visibility = !finished && pileOf(id) === 'maybe' ? 'hidden' : '';
     $('next').hidden = !finished;
     $('next').disabled = !piles.very.length;
     $('next').textContent = 'Narrow it down';
-    $('undo').textContent = focus != null ? '↑ Cancel' : '↑ Undo';
+    $('undo').replaceChildren(focus != null ? 'Cancel' : '↶ Undo', el('kbd', { textContent: 'Backspace' }));
     $('undo').disabled = focus == null && !history.length;
     $('card').hidden = false;
     $('card').classList.add('swipe');
     dress(id);
 
-    $('piles').replaceChildren(...['not', 'some', 'very'].map(p => {
+    $('piles').replaceChildren(...['not', 'some', 'very', 'maybe'].map(p => {
       const chips = piles[p].map((x, i) => {
         const c = chip(x, () => { focus = x; message = ''; render(); }, x === id ? 'current' : '');
         c.draggable = true;
@@ -457,7 +520,7 @@ permalink: /values/
         [PILES[p], el('span', { className: 'count', textContent: piles[p].length })]);
       fold.setAttribute('aria-expanded', !state.shut[p]);
       fold.onclick = () => { state.shut[p] = !state.shut[p]; render(); };
-      const box = el('section', { className: 'vs-pile' }, [
+      const box = el('section', { className: 'vs-pile' + (chips.length ? '' : ' empty') }, [
         el('h2', {}, [fold]),
         el('div', { className: 'vs-stack', hidden: !!state.shut[p] }, chips.length ? chips : [el('p', { className: 'muted', textContent: 'Nothing here yet' })])
       ]);
@@ -530,6 +593,8 @@ permalink: /values/
     $('undo').textContent = 'Back';
     $('undo').disabled = false;
     $('card').hidden = true;
+    $('unsure').hidden = true;
+    $('ask').hidden = t > 10;
     $('next').disabled = !picks.length;
     $('next').textContent = picks.length ? 'Continue with ' + picks.length : 'Continue';
 
@@ -730,6 +795,7 @@ permalink: /values/
       ...(mine ? [] : [el('button', { type: 'button', className: 'main-btn', textContent: 'Sort your own values', onclick: () => {
         try { history.replaceState(null, '', location.pathname); } catch (e) {}
         closePoster();
+        welcome();
       } })])
     ]);
     openPoster(sheet, mine ? 'Tap anywhere to go back' : '');
@@ -745,6 +811,21 @@ permalink: /values/
   function openLink() {
     const cards = readLink();
     if (cards.length) showPoster(cards, false);
+    else welcome();
+  }
+
+  function showHelp() {
+    $('help').showModal();
+    document.querySelector('.vs-help .body').scrollTop = 0;
+    try { localStorage.setItem(SEEN, '1'); } catch (e) {}
+  }
+
+  // Shows the instructions the first time someone starts a sort in this browser.
+  function welcome() {
+    let seen = false;
+    try { seen = !!localStorage.getItem(SEEN); } catch (e) {}
+    const started = state.stage !== 'sort' || state.piles.todo.length < DECK.length;
+    if (!seen && !started && !$('help').open) showHelp();
   }
 
   function renderFinal() {
@@ -794,18 +875,18 @@ permalink: /values/
     render();
   }
 
-  const currentId = () => focus != null ? focus : state.piles.todo[0];
-
   $('place').onclick = e => {
     const b = e.target.closest('button');
     if (b) choose(b.dataset.pile);
   };
 
+  $('unsure').onclick = () => choose('maybe');
+
   // Shared by buttons, arrow keys and swipes, so each gives the same brief flash.
   function choose(pile) {
-    if (currentId() == null) return;
+    if (currentId() == null || (pile === 'maybe' && pileOf(currentId()) === 'maybe')) return;
     place(currentId(), pile);
-    const b = $('place').querySelector('[data-pile="' + pile + '"]');
+    const b = $('dock').querySelector('[data-pile="' + pile + '"]');
     b.classList.add('hit');
     setTimeout(() => b.classList.remove('hit'), 180);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -824,10 +905,8 @@ permalink: /values/
     const dir = e.type === 'pointerup' && direction(e.clientX - drag.x, e.clientY - drag.y);
     drag = null;
     $('card').style.transform = '';
-    $('undo').classList.remove('hit');
-    $('place').querySelectorAll('.hit').forEach(b => b.classList.remove('hit'));
-    if (dir === 'up') $('undo').click();
-    else if (dir) choose(DIRECTIONS[dir]);
+    $('dock').querySelectorAll('.hit').forEach(b => b.classList.remove('hit'));
+    if (dir) choose(DIRECTIONS[dir]);
   }
   $('card').onpointerdown = e => {
     if (state.stage !== 'sort' || e.button) return;
@@ -839,8 +918,7 @@ permalink: /values/
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     const dir = direction(dx, dy);
     $('card').style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dx / 40 + 'deg)';
-    $('undo').classList.toggle('hit', dir === 'up');
-    $('place').querySelectorAll('button').forEach(b => b.classList.toggle('hit', !!dir && b.dataset.pile === DIRECTIONS[dir]));
+    $('dock').querySelectorAll('[data-pile]').forEach(b => b.classList.toggle('hit', !!dir && b.dataset.pile === DIRECTIONS[dir]));
   };
   $('card').onpointerup = $('card').onpointercancel = endDrag;
   $('undo').onclick = () => {
@@ -867,8 +945,8 @@ permalink: /values/
     render();
   };
 
-  $('how').onclick = () => $('help').showModal();
-  $('close').onclick = () => $('help').close();
+  $('how').onclick = showHelp;
+  $('close').onclick = $('x').onclick = () => $('help').close();
   $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
 
   // Asks for a second tap rather than using a browser confirm box.
@@ -888,14 +966,17 @@ permalink: /values/
     message = '';
     render();
     window.scrollTo(0, 0);
+    welcome();
   };
 
   document.addEventListener('keydown', e => {
     if (!$('poster').hidden) { if (e.key === 'Escape' && $('poster').onclick) closePoster(); return; }
-    if (state.stage !== 'sort' || $('help').open || e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.stage !== 'sort' || $('help').open || e.target.matches('input, textarea')) return;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); $('undo').click(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const pile = DIRECTIONS[e.key.replace('Arrow', '').toLowerCase()];
     if (pile && currentId() != null) { e.preventDefault(); choose(pile); }
-    else if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'z') { e.preventDefault(); $('undo').click(); }
+    else if (e.key === 'Backspace') { e.preventDefault(); $('undo').click(); }
   });
 
   render();
