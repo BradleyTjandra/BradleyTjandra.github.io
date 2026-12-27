@@ -49,7 +49,7 @@ The rest of this section goes through the twelve life areas, with what each one 
 
 <button type="button" id="toggle-all">Open all prompts</button>
 
-##### Values & Purpose
+##### 🧭 Values & Purpose
 
 Your deeper, underlying, fundamental values and wants. Your philosophy of life. Your sense of purpose, vision, and meaning.
 
@@ -67,7 +67,7 @@ Your deeper, underlying, fundamental values and wants. Your philosophy of life. 
 
 </details>
 
-##### Contribution & Impact
+##### 🌍 Contribution & Impact
 
 How you give value to the world, make a difference, and have a positive impact.
 
@@ -83,7 +83,7 @@ How you give value to the world, make a difference, and have a positive impact.
 
 </details>
 
-##### Location & Tangibles
+##### 🏡 Location & Tangibles
 
 Your physical presence in the world. Where you are in the world. Your living situation. Your stuff. What you own and why. Your material sufficiency. Your mobility.
 
@@ -99,7 +99,7 @@ Your physical presence in the world. Where you are in the world. Your living sit
 
 </details>
 
-##### Money & Finances
+##### 💵 Money & Finances
 
 Your savings, investments, assets, and debt. How your money is organized and managed. Your inflows, budgets, and outflows.
 
@@ -118,7 +118,7 @@ Your savings, investments, assets, and debt. How your money is organized and man
 
 </details>
 
-##### Career & Work
+##### 💼 Career & Work
 
 Your work, job, career, and business. Your position, title, role, and responsibilities. Your source of income.
 
@@ -135,7 +135,7 @@ Your work, job, career, and business. Your position, title, role, and responsibi
 
 </details>
 
-##### Health & Fitness
+##### ❤️‍🩹 Health & Fitness
 
 Your eating habits, diet, exercise habits, and activity levels. How resilient you are to sickness. Your overall energy level. Your sleeping patterns and quality. Your major health issues and susceptibilities.
 
@@ -154,7 +154,7 @@ Your eating habits, diet, exercise habits, and activity levels. How resilient yo
 
 </details>
 
-##### Education & Skill Development
+##### 📚 Education & Skill Development
 
 Your learning, education, and mental development. Your talents and skills. Your skill development, practicing, and training.
 
@@ -169,7 +169,7 @@ Your learning, education, and mental development. Your talents and skills. Your 
 
 </details>
 
-##### Social Life & Relationships
+##### 🧑‍🤝‍🧑 Social Life & Relationships
 
 The intimate relationship(s) you have or want to have. The quality of your relationships. Your home life and relationships with family members. Your friend circles and social experiences. Your club, organization, and community memberships.
 
@@ -187,7 +187,7 @@ The intimate relationship(s) you have or want to have. The quality of your relat
 
 </details>
 
-##### Emotions & Well-Being
+##### 🌈 Emotions & Well-Being
 
 Your general feeling about life, optimism or pessimism, positivity or negativity. Your emotional intelligence. Your subjective well-being, self-esteem, self-respect, and self-compassion.
 
@@ -205,7 +205,7 @@ Your general feeling about life, optimism or pessimism, positivity or negativity
 
 </details>
 
-##### Character & Identity
+##### 🪞 Character & Identity
 
 Your identity and model of yourself. Your strengths and weaknesses, virtues and vices. Your intelligence, integrity, honesty, courage, compassion, honor, self-discipline, and so on.
 
@@ -220,7 +220,7 @@ Your identity and model of yourself. Your strengths and weaknesses, virtues and 
 
 </details>
 
-##### Productivity & Organization
+##### 🐝 Productivity & Organization
 
 Your memorized solutions, daily routine, schedule, effectiveness, organization, and productivity. Your setup, systems, processes, tools, and techniques.
 
@@ -237,7 +237,7 @@ Your memorized solutions, daily routine, schedule, effectiveness, organization, 
 
 </details>
 
-##### Adventure & Creativity
+##### 🎨 Adventure & Creativity
 
 Your hobbies, pastimes, and things you do for fun and adventure. Your creativity and its expression.
 

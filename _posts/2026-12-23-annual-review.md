@@ -10,4 +10,4 @@ To avoid this, I've created a shorter webpage version of this at [brad.tj/annual
 
 I do find this a really excellent way to review my year, and plan for the next, so I'd really recommend it.
 
-You might also want to review your values as part of your annual review - what ways of living our life are currently resonating with you? You can do that at [brad.tj/values](/values/).
+You might also want to review your values as part of your annual review - what ways of living your life are currently resonating with you? You can do that at [brad.tj/values](/values/).
