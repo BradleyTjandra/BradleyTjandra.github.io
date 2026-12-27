@@ -1,0 +1,154 @@
+---
+layout: default
+---
+<style>
+  .guide [id] { scroll-margin-top: 4.5rem; }
+  .guide h2 { font-size: calc(2.1rem * var(--font-scale, 1)); line-height: 1.15; letter-spacing: -0.01em; margin: 5rem 0 1.5rem; padding-top: 1.4rem; border-top: 4px solid var(--link); }
+  .guide h2 em:first-child { display: block; margin-bottom: 0.35rem; font-style: normal; font-size: 0.5em; letter-spacing: 0; color: var(--link); }
+  .guide h2:first-child { margin-top: 2.5rem; }
+  .guide h3 { font-size: calc(1.45rem * var(--font-scale, 1)); margin-top: 2.8rem; }
+  .guide h4 { font-size: calc(1.25rem * var(--font-scale, 1)); margin: 1.8rem 0 0.4rem; }
+  .guide h5 { font-size: calc(1.1rem * var(--font-scale, 1)); margin: 2rem 0 0.5rem; color: var(--fg); }
+  .guide h5 + p { color: var(--muted); font-style: italic; margin-bottom: 0.6rem; }
+  .guide .credit { color: var(--muted); font-size: 0.9em; }
+
+  .guide details { margin: 0 0 1.1rem; padding: 0 1rem; background: var(--accent-bg); border: 1px solid var(--border); border-radius: 6px; }
+  .guide details summary { margin: 0 -1rem; padding: 0.55rem 1rem; color: var(--link); font-weight: 600; cursor: pointer; }
+  .guide details blockquote { margin: 0 0 1.1rem; padding: 0.7rem 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--fg); }
+  .guide details > :last-child { margin-bottom: 0.9rem; }
+  .guide #toggle-all { font: inherit; font-weight: 600; color: var(--link); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.9rem; cursor: pointer; }
+  .guide #toggle-all:hover { border-color: var(--link); }
+
+  .toc { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 0.9rem; line-height: 1.35; }
+  .toc summary { cursor: pointer; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc ul ul { margin-left: 0.55rem; padding-left: 0.6rem; border-left: 1px solid var(--border); }
+  .toc li { margin: 0; }
+  .toc a { display: block; padding: 0.3rem 0.5rem; border-radius: 6px; color: var(--muted); }
+  .toc a:hover { color: var(--fg); background: var(--accent-bg); text-decoration: none; }
+  .toc a.here { color: var(--link); background: var(--accent-bg); font-weight: 600; }
+  .toc li > a { margin-left: 1.4rem; }
+  .toc li summary { display: flex; align-items: center; list-style: none; }
+  .toc li summary::-webkit-details-marker { display: none; }
+  .toc li summary::before { content: "▸"; flex: none; width: 1.4rem; padding: 0.3rem 0; text-align: center; color: var(--muted); transition: transform 0.15s; }
+  .toc li details[open] > summary::before { transform: rotate(90deg); }
+  .toc li summary a { flex: 1; }
+  .toc-body > ul > li > a, .toc-body > ul > li > details > summary a { font-weight: 600; color: var(--fg); }
+
+  @media (max-width: 63.99rem) {
+    .toc { position: sticky; top: 0; z-index: 5; margin: 0 -1.25rem 1.5rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .toc > summary { padding: 0.8rem 1.25rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toc-now { color: var(--muted); font-weight: 400; }
+    .toc-body { position: absolute; left: 0; right: 0; max-height: 70vh; overflow-y: auto; overscroll-behavior: contain; padding: 0.4rem 0.9rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16); }
+    .toc a, .toc li summary::before { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+    .toc li summary::before { width: 2.2rem; }
+    .toc li > a { margin-left: 2.2rem; }
+  }
+  @media (min-width: 64rem) {
+    div.content { max-width: 70rem; }
+    .guide-grid { display: grid; grid-template-columns: 17rem minmax(0, 44rem); gap: 3.5rem; }
+    .guide [id] { scroll-margin-top: 1.5rem; }
+    .toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; }
+    .toc > summary { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="guide-grid">
+<details class="toc" id="toc" open>
+  <summary>Contents <span class="toc-now" id="toc-now"></span></summary>
+  <div class="toc-body" role="navigation" aria-label="Contents"><ul></ul></div>
+</details>
+<script>
+  // Runs before the text paints, so phones never flash the open menu.
+  if (!matchMedia('(min-width: 64rem)').matches) document.getElementById('toc').open = false;
+</script>
+
+<article class="post guide">
+  <h1>{{ page.title }}</h1>
+  {% include font-size-control.html %}
+  <div class="blog-scale">
+{{ content }}
+  </div>
+</article>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('toggle-all');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var open = !btn.classList.contains('open'), top = btn.getBoundingClientRect().top;
+      document.querySelectorAll('.guide details').forEach(function (d) { d.open = open; });
+      btn.classList.toggle('open', open);
+      btn.textContent = open ? 'Close all prompts' : 'Open all prompts';
+      // Prompts above the button also change height, so keep it in place.
+      scrollBy({ top: btn.getBoundingClientRect().top - top, behavior: 'instant' });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var toc = document.getElementById('toc'), now = document.getElementById('toc-now');
+    // Build the contents list from the headings, so it never needs editing by hand.
+    var groups = [{ level: 1, ul: document.querySelector('.toc-body ul') }], tasks = 0;
+    document.querySelectorAll('.guide .blog-scale :is(h2, h3, h4, h5):not(.no_toc)').forEach(function (h) {
+      var level = +h.tagName[1], label = h.querySelector('em:first-child');
+      var a = document.createElement('a'), li = document.createElement('li');
+      a.href = '#' + h.id;
+      a.textContent = label ? ++tasks + '. ' + h.textContent.replace(label.textContent, '').trim() : h.textContent.replace(/^\d+\.\s+/, '');
+      li.append(a);
+      while (groups[groups.length - 1].level >= level) groups.pop();
+      var g = groups[groups.length - 1];
+      if (!g.ul) {
+        var d = document.createElement('details'), s = document.createElement('summary');
+        d.open = true;
+        g.ul = document.createElement('ul');
+        g.li.append(d);
+        s.append(g.a);
+        d.append(s, g.ul);
+      }
+      g.ul.append(li);
+      groups.push({ level: level, li: li, a: a });
+    });
+
+    var wide = matchMedia('(min-width: 64rem)');
+    var links = [].slice.call(toc.querySelectorAll('a'));
+    var heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+    var last = null, queued = false;
+
+    function mark() {
+      queued = false;
+      var i = -1;
+      heads.forEach(function (h, n) { if (h.getBoundingClientRect().top < 110) i = n; });
+      var link = links[i] || null, shown = link;
+      // If the section is inside a folded group, highlight the group instead.
+      for (var d = link && link.closest('li details'); d; d = d.parentElement.closest('li details')) {
+        if (!d.open) shown = d.querySelector('summary a');
+      }
+      now.textContent = link ? '· ' + link.textContent : '';
+      if (shown === last) return;
+      if (last) { last.classList.remove('here'); last.removeAttribute('aria-current'); }
+      last = shown;
+      if (!shown) return;
+      shown.classList.add('here');
+      shown.setAttribute('aria-current', 'true');
+      if (wide.matches) {
+        var r = shown.getBoundingClientRect(), t = toc.getBoundingClientRect();
+        if (r.top < t.top || r.bottom > t.bottom) toc.scrollTop += r.top - t.top - t.height / 2;
+      }
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(mark); } }
+
+    addEventListener('scroll', queue, { passive: true });
+    toc.addEventListener('toggle', queue, true);
+    wide.addEventListener('change', function () { toc.open = wide.matches; queue(); });
+    document.addEventListener('click', function (e) {
+      if (!wide.matches && (e.target.closest('.toc a') || !toc.contains(e.target))) toc.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !wide.matches) toc.open = false;
+    });
+    mark();
+  })();
+</script>
