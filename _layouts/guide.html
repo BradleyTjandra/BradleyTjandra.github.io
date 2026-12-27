@@ -114,7 +114,7 @@ layout: default
 
     var wide = matchMedia('(min-width: 64rem)');
     var links = [].slice.call(toc.querySelectorAll('a'));
-    var heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+    var heads = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
     var last = null, queued = false;
 
     function mark() {
