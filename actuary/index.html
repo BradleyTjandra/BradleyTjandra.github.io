@@ -254,6 +254,14 @@ td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; }
 #paper { left: 940px; top: 640px; width: 312px; min-height: 134px; transform: rotate(1.8deg); background: linear-gradient(90deg, transparent 49.6%, rgb(60 40 20 / .1) 50%, transparent 51%), linear-gradient(170deg, #f5f1e4, #e2dbc7); box-shadow: 3px 8px 12px var(--shade); padding: 9px 15px 10px; font-family: Georgia, serif; }
 #paper b { display: block; font-size: 19px; line-height: 1.1; } #paper p { margin: 5px 0 0; font-size: 14.5px; line-height: 1.15; } #paper span { font-size: 15px; border-bottom: 1px solid var(--ink); display: block; margin-bottom: 5px; }
 
+/* On the wall to the left of the window, past the edge of the stage. Without the room, the window shrinks to fit them in. */
+.snug #window { left: 112px; top: 44px; width: 342px; height: 358px; } .snug .view { transform: scale(.8); }
+.snug #options { left: 14px; top: 44px; }
+#options { left: -96px; top: 24px; width: 80px; display: grid; gap: 12px; }
+#options svg { display: block; width: 30px; height: 30px; margin: 0 auto 5px; fill: currentColor; stroke: currentColor; }
+#options button { min-height: 88px; padding: 8px 4px; font-size: 15px; line-height: 1.1; font-weight: 500; background: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink), 3px 8px 10px var(--shade); }
+#options button:hover { background: #ffd98a; } #options button:active { transform: translate(2px, 2px); box-shadow: none; }
+
 /* The presents. They pile up on the desk and may cover each other, but never the screen, board or tray. */
 .present { display: none; pointer-events: none; overflow: visible; filter: drop-shadow(4px 7px 5px var(--shade)); font-family: var(--mono); font-weight: 500; }
 .present.here { display: block; } .present.fresh { animation: pin .5s ease-out; }
@@ -310,11 +318,13 @@ dialog h2 { font: 32px/1.05 var(--hand); margin: 0 0 6px; }
 #stage.tall { width: 440px; height: 1626px; }
 .tall .wall { height: 3164px; } .tall .desk { top: 1164px; height: 2700px; }
 .tall .glow { left: -900px; top: -600px; } .tall .beam { left: -60px; top: 1178px; }
-.tall #window { left: 8px; top: 10px; width: 150px; height: 480px; border-width: 10px; }
+.tall #window { left: 8px; top: 10px; width: 150px; height: 370px; border-width: 10px; }
 .tall #window::after { left: -16px; right: -16px; bottom: -22px; }
 .tall #window.hull { border-radius: 40px; } .tall #window.hull .glass { border-radius: 30px; }
 .tall #window.hull::after { left: -10px; right: -10px; top: -10px; bottom: -10px; border-width: 6px; border-radius: 40px; }
-.tall .view { left: calc(65px - var(--focus) * 1.13px); transform: scale(1.13); }
+.tall .view { left: calc(65px - var(--focus) * .86px); transform: scale(.86); }
+/* Under the window, so they're in sight before you scroll. */
+.tall #options { left: 8px; top: 410px; width: 150px; gap: 8px; } .tall #options button { min-height: 44px; font-size: 16px; } .tall #options svg { display: none; }
 .tall #board { left: 172px; top: 10px; width: 260px; height: 496px; border-width: 9px; padding: 200px 8px 8px; gap: 7px; }
 .tall #monitor { left: 6px; top: 530px; width: 428px; height: 674px; } .tall #case { width: 428px; height: 732px; }
 .tall #screen { left: 12px; top: 12px; width: 398px; height: 604px; }
@@ -322,7 +332,7 @@ dialog h2 { font: 32px/1.05 var(--hand); margin: 0 0 6px; }
 .tall #folder h1 { font-size: 18px; margin-right: 80px; min-height: 58px; } .tall #folder h1.long { font-size: 14px; } .tall .photo { width: 86px; height: 68px; }
 .tall #paper { left: 170px; top: 1262px; width: 258px; }
 .tall #tray { left: 0; top: 1282px; }
-.tall #phone { left: 130px; top: 1420px; } .tall #tech { left: 145px; top: 1556px; } .tall #window:hover ~ #tech { left: 8px; top: 436px; }
+.tall #phone { left: 130px; top: 1420px; } .tall #tech { left: 145px; top: 1556px; } .tall #window:hover ~ #tech { left: 8px; top: 318px; }
 .tall #keys { display: none; }
 .tall .bar { flex-direction: column; font-size: 13px; } .tall .score .tip { left: 0; right: auto; } .tall .pane { padding: 8px 12px 10px; } .tall .row { flex-wrap: wrap; }
 .tall .report { -webkit-line-clamp: 4; } .tall .asks button { height: 50px; font-size: 14px; padding: 0 4px 0 7px; } .tall .asks b { right: 5px; top: 1px; }
@@ -356,6 +366,7 @@ dialog h2 { font: 32px/1.05 var(--hand); margin: 0 0 6px; }
 .app { border: 0; background: none; padding: 0; position: relative; text-align: center; }
 .icon { display: grid; place-items: center; background: var(--hot); border-radius: 28%; } .icon svg { width: 72%; height: 72%; fill: var(--onhot); stroke: var(--onhot); }
 .app .icon { width: 68px; height: 68px; margin: auto; box-shadow: 0 0 0 2px var(--bg), 0 5px 14px rgb(0 0 0 / .45); }
+.dock:has(.extra) { justify-content: space-evenly; align-items: end; } .app.extra .icon { width: 52px; height: 52px; } .extra .icon svg { width: 60%; height: 60%; }
 .app small { display: inline-block; margin-top: 7px; padding: 1px 9px; border-radius: 9px; background: var(--panel); font-size: 13px; font-weight: 500; }
 .app b { position: absolute; right: -6px; top: -8px; min-width: 24px; border-radius: 12px; background: var(--fg); color: var(--bg); border: 2px solid var(--bg); font-size: 13px; line-height: 20px; }
 
@@ -478,6 +489,7 @@ document.getElementById(onPhone ? 'desk-look' : 'phone-look').remove();
   <svg id="phone" viewBox="0 0 180 130" role="img" tabindex="0" aria-describedby="tech"></svg>
   <div id="tech" role="img"></div>
   <div id="paper"></div>
+  <nav id="options" aria-label="Game options"><button id="help"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 18q0-10 9-10t9 9q0 6-9 9v5" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="40" r="2"/></svg>How to play</button><button id="menu"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 13h30M9 24h30M9 35h30" fill="none" stroke-width="5" stroke-linecap="round"/></svg>Main menu</button></nav>
 </main></div>
 <p id="say" class="sr" role="status"></p>
 <dialog id="dialog" aria-labelledby="title"></dialog>
@@ -2089,9 +2101,10 @@ function guide({ params, investigations }) {
     <p><b>Keep an eye on the view.</b> People try bolder things when they can afford the insurance, so your prices shape the future, and who walks in next.</p></div>`;
 }
 
-// `playing` is the round of a game to carry on with, if there is one. `help` opens the guide by itself, during a game.
-function showStart(data, { level = 0, playing, help = false, onNew, onClose }) {
+// `playing` is the round of a game to carry on with, if there is one, and `over` says it has finished. `help` opens the guide by itself, during a game.
+function showStart(data, { level = 0, playing, over = false, help = false, onNew, onClose }) {
   const dialog = document.getElementById('start');
+  const carryOn = over ? 'See your results' : `Carry on from round ${playing}`;
   let resize;
   const tidy = () => { removeEventListener('resize', resize); resize = null; };
   const show = (html) => { tidy(); dialog.innerHTML = html; };
@@ -2100,7 +2113,7 @@ function showStart(data, { level = 0, playing, help = false, onNew, onClose }) {
       <section class="s-title">${umbrella}<h1>Years of Actuarial Experience</h1><p>Everything needs insurance.<br>The actuary prices it.</p></section>
       <div class="s-photos">${['cars', 'jet-packs', 'moon-homes', 'farms', 'drones'].map(snap).join('')}</div>
       <div class="s-buttons">${playing
-        ? `<button class="s-go" data-play autofocus>Carry on from round ${playing}</button><button data-how>How to play</button><button data-new>New game</button>`
+        ? `<button class="s-go" data-play autofocus>${carryOn}</button><button data-how>How to play</button><button data-${over ? 'sure' : 'new'}>New game</button>`
         : '<button class="s-go" data-how autofocus>Start</button>'}</div></div>`);
     resize = fitPicture(dialog, level);
     addEventListener('resize', resize);
@@ -2111,7 +2124,7 @@ function showStart(data, { level = 0, playing, help = false, onNew, onClose }) {
   function how() {
     show(`<div class="s-how">${guide(data)}<div class="s-buttons">${help
       ? '<button class="s-go" data-play>Back to the game</button>'
-      : `<button data-back>Back</button><button class="s-go" data-play>${playing ? `Carry on from round ${playing}` : 'Meet your first client'}</button>`}</div></div>`);
+      : `<button data-back>Back</button><button class="s-go" data-play>${playing ? carryOn : 'Meet your first client'}</button>`}</div></div>`);
     dialog.querySelector('.s-go').focus({ preventScroll: true });
   }
   dialog.onclose = () => { tidy(); dialog.replaceChildren(); onClose?.(); };
@@ -2172,14 +2185,19 @@ function offerSwitches(switches) {
   if (self !== top) window.boss = { ...switches, stage: () => { const { game } = switches.now(); return { level: levelOf(game), letters: lettersOf(game).at(-1)?.look ?? '' }; } };
 }
 
-// The opening page, once a visit. Refreshing part-way through a game goes straight back to it.
+// The opening page. The main menu button brings it back during a game.
+function mainMenu({ game, year }, { onNew, onClose }) {
+  showStart(data, { level: levelOf(game), playing: game.moves.length > 0 && year.number, over: isOver(game), onNew, onClose });
+}
+
+// It opens by itself once a visit. Refreshing part-way through a game goes straight back to it.
 // It would get in the way of a jump to a screen, and of boss/index.html.
-function openingPage({ game, year }, { onNew, onClose }) {
-  const OPENED = 'actuary-game-opened', playing = game.moves.length > 0;
+function openingPage(now, { onNew, onClose }) {
+  const OPENED = 'actuary-game-opened', playing = now.game.moves.length > 0;
   let opened;
   try { opened = sessionStorage.getItem(OPENED); } catch { /* Some browsers block storage. */ }
   if (location.hash || self !== top || (playing && opened)) return;
-  showStart(data, { level: levelOf(game), playing: playing && year.number, onNew, onClose: () => {
+  mainMenu(now, { onNew, onClose: () => {
     try { sessionStorage.setItem(OPENED, 'yes'); } catch { /* It will show again after a refresh. */ }
     onClose?.();
   } });
@@ -2223,10 +2241,13 @@ const HOUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 
 const FOLD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 const UMBRELLA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v4M24 24v14q0 5-5 5t-5-5" fill="none" stroke-width="3.5" stroke-linecap="round"/><path d="M4 26Q5 8 24 8t20 18q-3-4-6.700-4t-6.600 4q-3-4-6.700-4t-6.700 4q-3-4-6.600-4T4 26z" stroke="none"/></svg>';
 
+const QUESTION = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 18q0-10 9-10t9 9q0 6-9 9v5" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="40" r="2" /></svg>';
+const MENU = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 13h30M9 24h30M9 35h30" fill="none" stroke-width="5" stroke-linecap="round"/></svg>';
+
 const newSeed = () => Math.random().toString(36).slice(2, 8);
 let phones = 0;
 // A phone inside `home`. `still` is for showing many at once, with simpler paintings.
-function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, seed = newSeed(), saved, onChange = () => {}, onAgain = () => {}, onEnd, onHelp, say = () => {} } = {}) {
+function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, seed = newSeed(), saved, onChange = () => {}, onAgain = () => {}, onEnd, onHelp, onMenu, say = () => {} } = {}) {
   // Playing a saved game's moves again doesn't need drawing until the end.
   let quiet = Boolean(saved);
   let game, year, first, opening, order, latest, price, picked, report, tab, busy, ended, history, painted, lastBand, fresh, open10;
@@ -2278,9 +2299,11 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     const now = history.filter((n) => n.round === history[0].round);
     $('.feed').classList.toggle('fresh', !!year.result && fresh);
     fresh = false;
-    $('.feed').innerHTML = `${important()}<hr>${now.map((n) => notif(n)).join('')}${history.length > now.length ? '<button class="earlier" data-earlier>Earlier news and letters</button>' : ''}${year.result && !isOver(game) ? '<button class="earlier" data-restart>Start a new game</button>' : ''}${onHelp && !year.result ? '<button class="earlier" data-help>How to play</button>' : ''}`;
+    $('.feed').innerHTML = `${important()}<hr>${now.map((n) => notif(n)).join('')}${history.length > now.length ? '<button class="earlier" data-earlier>Earlier news and letters</button>' : ''}`;
     const waiting = !year.result;
-    $('.dock').innerHTML = `<button class="app" data-tab="look" aria-label="Open Quotes${waiting ? ', 1 client waiting' : ''}"><span class="icon">${UMBRELLA}</span><small>Quotes</small>${waiting ? '<b>1</b>' : ''}</button>`;
+    // The mock-up has no opening page, so it leaves these two out.
+    const extra = (on, name, icon, label) => (on ? `<button class="app extra" data-${name}><span class="icon">${icon}</span><small>${label}</small></button>` : '');
+    $('.dock').innerHTML = `${extra(onHelp, 'help', QUESTION, 'How to play')}<button class="app" data-tab="look" aria-label="Open Quotes${waiting ? ', 1 client waiting' : ''}"><span class="icon">${UMBRELLA}</span><small>Quotes</small>${waiting ? '<b>1</b>' : ''}</button>${extra(onMenu, 'menu', MENU, 'Main menu')}`;
   }
   // The app's own notification sits above the line: who is waiting, or how your quote went.
   function important() {
@@ -2389,10 +2412,10 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     else if (d.step) { price = Math.max(1e5, price ? price + d.step * 1e5 : Math.round(year.band.low / 1e5) * 1e5); research(); $(`[data-step="${d.step}"]`).focus({ preventScroll: true }); }
     else if ('send' in d) quote(price);
     else if ('next' in d) goOn();
-    else if ('restart' in d) open('Start a new game?', '<p>You’ll lose this one.</p><button class="go wide" data-again>Start a new game</button>');
     else if ('again' in d) again();
     else if ('end' in d) seeEnd();
     else if ('help' in d) onHelp();
+    else if ('menu' in d) onMenu();
     else if ('known' in d) open(year.product.name, `<p>The broker says: “${esc(year.product.pitch)}”</p>` + order.map((i) => `<div class="clue${mine(i)}">${esc(trait(i).name)}<small>${esc(trait(i).clues[0])}</small></div>`).join(''));
     else if ('earlier' in d) open('News and letters', history.map((n) => notif(n)).join(''));
     else if ('why' in d) {
@@ -2441,6 +2464,7 @@ const phone = mount(document.getElementById('frame'), {
   onAgain: clearAddress,
   onEnd: showEnd,
   onHelp: () => showStart(data, { help: true }),
+  onMenu: () => mainMenu(phone.controls.now(), { onNew: phone.again, onClose: phone.openApp }),
   say: (text) => { document.getElementById('say').textContent = text; },
 });
 offerSwitches(phone.switches);
@@ -2572,7 +2596,7 @@ function workPane() {
     const used = year.asked.includes(v.id);
     return `<div class="ask"><button data-ask="${v.id}" aria-describedby="tip-${v.id}" ${left && !used ? '' : 'disabled'}>${esc(v.name)}${used ? '<b aria-label="done">✓</b>' : ''}</button><span class="tip" role="tooltip" id="tip-${v.id}">${esc(v.about)}</span></div>`;
   }).join('');
-  return `<div class="row"><b>${left ? 'What do you want to look into?' : 'Time to name a price.'}</b><button class="more small" style="margin-left:auto;padding:0" data-help>How to play</button><span class="pips" role="img" aria-label="${left} investigations left">${Array.from({ length: total }, (_, k) => `<i class="${k < left ? 'on' : ''}"></i>`).join('')}</span></div>
+  return `<div class="row"><b>${left ? 'What do you want to look into?' : 'Time to name a price.'}</b><span class="pips" role="img" aria-label="${left} investigations left">${Array.from({ length: total }, (_, k) => `<i class="${k < left ? 'on' : ''}"></i>`).join('')}</span></div>
     <div class="asks">${asks}</div>
     <div class="row small"><span>9 in 10 chance the technical price is</span><b>${money(year.band.low)} to ${money(year.band.high)}</b></div>
     <div class="range">${span('was', first)}${span('now', year.band)}<input id="slider" type="range" min="0" max="1000" value="${slide()}" aria-label="Your price, on a slider"></div>
@@ -2619,7 +2643,7 @@ function resultPane() {
     <p style="margin:0 0 8px">You quoted <b>${money(r.price)}</b>. The technical price was <b>${money(r.truth.fair)}</b>. ${r.won ? `Claims came to ${money(r.claims)}, and you` : 'You'} spent ${money(r.fixed)} on fixed costs.${post}</p>
     ${chart()}
     <p class="news">${progress(r)}</p>
-    <div class="row"><button class="more" data-why>What was really going on?</button>${isOver(game) ? '' : '<button class="more" data-restart>Start a new game</button>'}</div>`;
+    <button class="more" style="align-self:start" data-why>What was really going on?</button>`;
 }
 
 function endPane() {
@@ -2710,8 +2734,7 @@ function again() {
   toScreen();
 }
 $('dialog').onclick = (e) => {
-  if (e.target === $('dialog') || e.target.closest('[data-close], [data-again]')) $('dialog').close();
-  if (e.target.closest('[data-again]')) again();
+  if (e.target === $('dialog') || e.target.closest('[data-close]')) $('dialog').close();
 };
 
 $('screen').addEventListener('input', ({ target }) => {
@@ -2746,12 +2769,11 @@ $('screen').addEventListener('click', (e) => {
   } else if ('next' in b.dataset) {
     goOn();
     toScreen();
-  } else if ('restart' in b.dataset) {
-    openUp('Start a new game?', '<p>You’ll lose this one.</p><button class="go" data-again>Start a new game</button> ');
   } else if ('end' in b.dataset) seeEnd();
   else if ('again' in b.dataset) again();
-  else if ('help' in b.dataset) showStart(data, { help: true, onClose: toScreen });
 });
+$('help').onclick = () => showStart(data, { help: true, onClose: toScreen });
+$('menu').onclick = () => mainMenu(controls.now(), { onNew: again, onClose: toScreen });
 
 function fit() {
   const { clientWidth: wide, clientHeight: high } = document.documentElement;
@@ -2760,6 +2782,8 @@ function fit() {
   // Tablets don't need the phone layout blown up to their full width.
   const s = tall ? Math.min(wide / w, Math.max(1.25, high / h)) : Math.min(wide / w, high / h);
   $('stage').classList.toggle('tall', tall);
+  // Whether there's too little wall beside the stage for the buttons.
+  $('stage').classList.toggle('snug', !tall && (wide / s - w) / 2 < 110);
   $('stage').style.transform = `scale(${s}) translate(-50%, ${tall ? 0 : '-50%'})`;
   $('stage').style.top = tall ? 0 : '50%';
   $('frame').style.height = tall ? `${Math.max(high, h * s)}px` : `${high}px`;
