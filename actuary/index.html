@@ -153,8 +153,12 @@ td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; }
 #keys { left: 488px; top: 660px; width: 390px; height: 100px; filter: drop-shadow(4px 8px 6px var(--shade)); }
 #keys .base { fill: var(--k1); } #keys .top { fill: var(--k2); } #caps { fill: var(--cap); stroke: var(--edge2); }
 #stage[data-level="7"] #keys { filter: drop-shadow(0 0 7px #ff8fe0) drop-shadow(0 0 3px #8ffcff); }
-#phone { left: 24px; top: 612px; width: 180px; height: 130px; filter: drop-shadow(3px 7px 5px var(--shade)); }
-#tech { left: 39px; top: 746px; width: 150px; padding: 5px 0 7px; background: var(--paper); border: 2px solid var(--ink); font-size: 13px; line-height: 1.2; text-align: center; }
+/* The phone stands at the back of the desk, in front of the wall. */
+#phone { left: 24px; top: 496px; width: 180px; height: 130px; filter: drop-shadow(3px 7px 5px var(--shade)); }
+/* The technology level pops up just above the phone, for the phone or the window. */
+#window, #phone { cursor: help; }
+#tech { visibility: hidden; pointer-events: none; z-index: 9; left: 39px; top: 440px; width: 150px; padding: 5px 0 7px; background: var(--paper); border: 2px solid var(--ink); font-size: 13px; line-height: 1.2; text-align: center; }
+:is(#window, #phone):hover ~ #tech, #phone:focus-visible ~ #tech { visibility: visible; }
 #tech span { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
 #tech i { width: 12px; height: 12px; border: 2px solid var(--ink); } #tech i.on { background: var(--coral); }
 #tray { left: 252px; top: 640px; width: 166px; height: 112px; }
@@ -239,7 +243,7 @@ dialog h2 { font: 32px/1.05 var(--hand); margin: 0 0 6px; }
 .tall #folder h1 { font-size: 18px; margin-right: 80px; min-height: 58px; } .tall #folder h1.long { font-size: 14px; } .tall .photo { width: 86px; height: 68px; }
 .tall #paper { left: 170px; top: 1262px; width: 258px; }
 .tall #tray { left: 0; top: 1282px; }
-.tall #phone { left: 130px; top: 1420px; } .tall #tech { left: 145px; top: 1556px; }
+.tall #phone { left: 130px; top: 1420px; } .tall #tech { left: 145px; top: 1556px; } .tall #window:hover ~ #tech { left: 8px; top: 436px; }
 .tall #keys { display: none; }
 .tall .bar { flex-direction: column; font-size: 13px; } .tall .score .tip { left: 0; right: auto; } .tall .pane { padding: 8px 12px 10px; } .tall .row { flex-wrap: wrap; }
 .tall .report { -webkit-line-clamp: 4; } .tall .asks button { height: 50px; font-size: 14px; padding: 0 4px 0 7px; } .tall .asks b { right: 5px; top: 1px; }
@@ -372,11 +376,12 @@ dialog h2 { font: 32px/1.05 var(--hand); margin: 0 0 6px; }
 @media (prefers-reduced-motion: reduce) { .phone * { animation: none !important; transition: none !important; } }
 body { margin: 0; min-height: 100vh; background: #265a52; }
 #frame { width: 100%; max-width: 480px; height: 100vh; height: 100svh; min-height: 660px; margin: auto; } #stage { display: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sr { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 <script>
-// Phones get the phone look, held either way up. Everything else gets the desk.
-const phoneSize = matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)');
+// Phones get the phone look, held either way up. So does a computer's window once it is too narrow for
+// the whole desk, at the shape where fit() in page.js would stack it. Tablets get the stacked desk.
+const phoneSize = matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px), (pointer: fine) and (max-aspect-ratio: 95/100)');
 const onPhone = phoneSize.matches;
 document.getElementById(onPhone ? 'desk-look' : 'phone-look').remove();
 </script>
@@ -391,7 +396,7 @@ document.getElementById(onPhone ? 'desk-look' : 'phone-look').remove();
   <svg id="keys" viewBox="0 0 390 100" aria-hidden="true"><path class="base" d="M16 8h358l16 84H0z"/><path class="top" d="M16 4h358l14 76H2z"/><g id="caps" stroke-width="2"></g></svg>
   <button id="tray" class="plain"></button>
   <button id="presents" class="plain" hidden>See all your presents</button>
-  <svg id="phone" viewBox="0 0 180 130" role="img"></svg>
+  <svg id="phone" viewBox="0 0 180 130" role="img" tabindex="0" aria-describedby="tech"></svg>
   <div id="tech" role="img"></div>
   <div id="paper"></div>
 </main></div>
@@ -803,19 +808,40 @@ function readAddress(hash) {
 
 function readSteps(plan) {
   return plan.slice(1).split(',').filter(Boolean).flatMap((step) => {
-    const [, name, times = 1] = /^(good|bad|lost|ask|next|level[1-8])(?:\*(\d+))?$/.exec(step) ?? [];
-    if (!name) throw new Error(`Can't jump to "${step}". Use good, bad, lost, ask, next or level1 to level8, such as good*3,bad`);
+    const [, name, times = 1] = /^(good|bad|lost|ask|next|level[1-8]|praise[1-6]|blame[1-6])(?:\*(\d+))?$/.exec(step) ?? [];
+    if (!name) throw new Error(`Can't jump to "${step}". Use good, bad, lost, ask, next, level1 to level8, praise1 to praise6 or blame1 to blame6, such as good*3,bad`);
     return new Array(Number(times)).fill(name);
   });
 }
 
+// Plays rounds until this many letters have come, all at the technology level it is already at.
+function bringLetters(kind, count, controls) {
+  const { game } = controls.now();
+  const { data } = game;
+  const { company, ladder } = data.params;
+  // Change this game's own settings, so that a new game goes back to the real ones.
+  const use = (changes) => { game.data = { ...data, params: { ...data.params, ...changes } }; };
+  // Praise comes with every good round, however low the share price is.
+  const praise = kind === 'praise' ? { company: { ...company, praiseMarks: company.praiseMarks.map((mark, k) => (k < count ? 0 : mark)) } } : {};
+  use({ ...praise, ladder: { ...ladder, winGain: 0, cheapGain: 0, leastGain: 0, mostGain: 0 } });
+  const [step, letters] = kind === 'praise' ? ['good', goodResults] : ['bad', badLosses];
+  while (letters(game).length < count) playSteps(`/${step}`, controls);
+  use(praise);
+}
+
 // `now` gives the game and its current round. The rest do what the buttons do.
-function playSteps(plan, { now, ask, quote, next }) {
+function playSteps(plan, controls) {
+  const { now, ask, quote, next } = controls;
   for (const step of readSteps(plan)) {
     const { game, year } = now();
     if (step === 'next') {
       if (!year.result) throw new Error('There is no result to go on from');
       next();
+      continue;
+    }
+    const [, kind, count] = /^(praise|blame)(\d)$/.exec(step) ?? [];
+    if (kind) {
+      bringLetters(kind, Number(count), controls);
       continue;
     }
     if (year.result && isOver(game)) throw new Error('The game has no rounds left');
@@ -1771,7 +1797,7 @@ const address = readAddress(location.hash);
 function clearAddress() {
   if (!location.hash) return;
   history.replaceState(null, '', location.href.split('#')[0]);
-  saving = true;
+  saving = self === top; // Not inside boss/index.html, which would replace the game you were playing.
 }
 // Typing a new address only changes the part after the #, which doesn't load the page again by itself.
 addEventListener('hashchange', () => location.reload());
@@ -1796,6 +1822,7 @@ function changeLook() {
 }
 phoneSize.addEventListener('change', changeLook);
 addEventListener('focusout', () => setTimeout(changeLook, 500));
+changeLook(); // The window may have changed while the page was loading.
 
 if (onPhone) {
 // The game on a phone: a home screen with a notification for each result, and an app for quotes.

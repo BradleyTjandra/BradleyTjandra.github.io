@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Actuary game: boss mode</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; background: #17131d; color: #fffaea; font: 14px/1.3 'DM Mono', Consolas, monospace; }
+iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #265a52; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; padding: 6px 8px; }
+.pick { display: flex; align-items: center; gap: 6px; }
+label { width: 84px; }
+button, select { height: 36px; font: inherit; color: inherit; background: #3a3346; border: 1px solid #8d8399; border-radius: 4px; cursor: pointer; }
+button { width: 40px; font-size: 18px; } button:disabled { opacity: .4; cursor: default; }
+select { width: 210px; padding: 0 6px; }
+:focus-visible { outline: 3px solid #ffd75e; outline-offset: 1px; }
+@media (max-width: 480px) { label { width: 74px; font-size: 12px; } select { width: 190px; font-size: 13px; } button { width: 36px; } }
+</style>
+</head>
+<body>
+<!-- The game never saves inside another page, so nothing here can replace a saved game. -->
+<iframe title="The game"></iframe>
+<nav aria-label="Jump to a stage">
+  <div class="pick"><label for="level">Technology</label><button aria-label="Technology level down">‹</button><select id="level"></select><button aria-label="Technology level up">›</button></div>
+  <div class="pick"><label for="letters">Letters</label><button aria-label="Angrier">‹</button><select id="letters"></select><button aria-label="Happier">›</button></div>
+</nav>
+<script>
+// Shows the real game, and moves it around with the steps in src/jump.js.
+// The live game is the index page of the folder above. In the project, it is play.html.
+const game = ['localhost', '127.0.0.1'].includes(location.hostname) ? '../play.html' : '../';
+const level = document.getElementById('level'), letters = document.getElementById('letters');
+const bosses = ['Manager', 'Head of Pricing', 'CUO', 'CEO', 'Board', 'Shareholders'];
+for (let k = 1; k <= 8; k++) level.add(new Option(`Level ${k} of 8`, `level${k}`));
+bosses.map((name, k) => new Option(`Angry: ${name}`, `blame${k + 1}`)).reverse().forEach((o) => letters.add(o));
+letters.add(new Option('No letters yet', '', true, true));
+bosses.forEach((name, k) => letters.add(new Option(`Happy: ${name}`, `praise${k + 1}`)));
+
+const frame = document.querySelector('iframe');
+function show() {
+  for (const select of [level, letters]) {
+    select.previousElementSibling.disabled = select.selectedIndex === 0;
+    select.nextElementSibling.disabled = select.selectedIndex === select.length - 1;
+  }
+  const steps = [level.value, letters.value].filter(Boolean).join();
+  // The game loads itself again when the part after the # changes. Replacing keeps the back button useful.
+  frame.contentWindow.location.replace(new URL(`${game}#boss/${steps}`, location.href));
+}
+document.querySelector('nav').onclick = ({ target }) => {
+  if (target.tagName !== 'BUTTON') return;
+  const down = target.nextElementSibling?.tagName === 'SELECT';
+  const select = down ? target.nextElementSibling : target.previousElementSibling;
+  select.selectedIndex += down ? -1 : 1;
+  show();
+};
+level.onchange = letters.onchange = show;
+show();
+</script>
+</body>
+</html>
