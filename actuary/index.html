@@ -196,6 +196,12 @@ td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; }
 #front div { display: flex; gap: 10px; margin-top: 6px; } #front svg { width: 86px; height: 82px; flex: none; }
 #front.old b { font-size: 18.5px; }
 #front p { margin: 0; font-size: 15px; line-height: 1.16; }
+/* Only the drawings can be clicked, and not the gaps around them. */
+.present.here > *, #front.here { pointer-events: auto; cursor: pointer; }
+/* The same thing for keyboards. It only shows when it's reached with Tab. */
+#presents { position: absolute; left: 262px; top: 756px; z-index: 9; padding: 6px 12px; background: var(--paper); color: var(--ink); } #presents:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
+.gifts { list-style: none; margin: 16px 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 16px; text-align: center; font-size: 15px; }
+.gift { display: block; width: 100%; height: 150px; margin-bottom: 8px; filter: drop-shadow(2px 4px 3px rgb(60 30 20 / .35)); }
 /* Good letters get steadily more golden. */
 .good1 { --back: #e2f3cf; --edge: #7fae5c; } .good2 { --back: #fffdf0; --edge: #7fae5c; } .good3 { --back: #d8f0ea; --edge: #2f8f7d; }
 .good4 { --back: #d6e8fb; --edge: #2d6f9e; } .good5 { --back: #ffe0ec; --edge: #d9648f; } .good6 { --back: #ffd75e; --edge: #b07a10; }
@@ -240,7 +246,7 @@ dialog h2 { font: 32px/1.05 var(--hand); margin: 0 0 6px; }
 .tall .big { font-size: 20px; } .tall .range { height: 40px; } .tall .range input { height: 46px; }
 .tall .range input::-webkit-slider-thumb { width: 22px; height: 46px; } .tall .range input::-moz-range-thumb { width: 18px; height: 42px; }
 /* There's no room for the presents, so this layout only gets the letters. */
-.tall .present, .tall #front { display: none; } .tall.special #paper { visibility: visible; }
+.tall .present, .tall #front, .tall #presents { display: none; } .tall.special #paper { visibility: visible; }
 </style>
 <style id="phone-look">
 /* The game on a phone. Computers use desk.css instead, and never load this at the same time. */
@@ -318,6 +324,9 @@ dialog h2 { font: 32px/1.05 var(--hand); margin: 0 0 6px; }
 .clue { border-radius: var(--btn); padding: 8px 10px; background: var(--theirs); color: var(--chip); font-weight: 500; font-size: 14px; } .clue.mine { background: var(--mine); } .clue small { display: block; font-weight: 400; font-size: 13px; }
 .sheet table { width: 100%; font-size: 13.5px; border-collapse: collapse; } .sheet td { padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; } .sheet td:last-child { text-align: right; white-space: nowrap; padding-left: 8px; }
 
+/* A photo of the present on your desk, sent with a good letter. */
+.gift { display: block; width: 100%; height: clamp(84px, 26vh - 75px, 130px); margin-top: 8px; padding: 7px 0; border-radius: var(--btn); background: linear-gradient(#a9d2c6 72%, #a8683f 72%); } .gift.tiger { padding-bottom: 0; }
+
 /* ---------- One phone for each technology level ---------- */
 /* 5 to 7 follow the desk's computers for the same levels. */
 /* 0: today's phone. */
@@ -381,6 +390,7 @@ document.getElementById(onPhone ? 'desk-look' : 'phone-look').remove();
   <button id="folder" class="plain"></button>
   <svg id="keys" viewBox="0 0 390 100" aria-hidden="true"><path class="base" d="M16 8h358l16 84H0z"/><path class="top" d="M16 4h358l14 76H2z"/><g id="caps" stroke-width="2"></g></svg>
   <button id="tray" class="plain"></button>
+  <button id="presents" class="plain" hidden>See all your presents</button>
   <svg id="phone" viewBox="0 0 180 130" role="img"></svg>
   <div id="tech" role="img"></div>
   <div id="paper"></div>
@@ -1494,7 +1504,7 @@ const PHONES = [
 return { PICTURES, CASES, PHONES };
 })();
 
-const { PRESENTS, PAW, FRONT_PAGE, PRESENT_ORDER } = (() => {
+const { PRESENTS, PAW, FRONT_PAGE, PRESENT_ORDER, picture } = (() => {
 // The presents that come with good results. They pile up on the desk, and each hides some of the last.
 
 const words3 = (x, y, size, gap, fill = '#2c2238') => ['World’s', 'best', 'actuary!'].map((w, k) => `<text x="${x}" y="${y + k * gap}" text-anchor="middle" font-size="${size}" fill="${fill}">${w}</text>`).join('');
@@ -1540,7 +1550,18 @@ const FRONT_PAGE = `<span>The Daily Risk · Special edition</span><b>World’s b
 // The order they come in, matching PRAISE in words.js.
 const PRESENT_ORDER = ['mug', 'stapler', 'carkey', 'statue', 'tiger', 'front'];
 
-return { PRESENTS, PAW, FRONT_PAGE, PRESENT_ORDER };
+// One present on its own, for the letters on a phone and for looking at them all. The tiger is only its head.
+const frontPicture = `<path d="M0 0h240v172H0z" fill="#f6f0df"/><g fill="#2c2238" font-family="Georgia, serif"><text x="120" y="17" text-anchor="middle" font-size="11">The Daily Risk · Special edition</text><path d="M10 23h220v2H10z"/>
+    <g font-weight="700" font-size="15.5">${['WORLD’S BEST ACTUARY', 'REVEALS SECRET:', '“MULTIPLICATION”'].map((t, k) => `<text x="10" y="${43 + k * 18}">${t}</text>`).join('')}</g>
+    <g font-size="12">${['“I always knew they’d', 'be rich,” says Mum,', 'who still doesn’t know', 'what an actuary is.'].map((t, k) => `<text x="98" y="${105 + k * 16}">${t}</text>`).join('')}</g></g>
+    <svg x="10" y="88" width="78" height="76" viewBox="0 0 80 82" preserveAspectRatio="xMidYMid slice"><path d="M0 0h80v82H0z" fill="#c9bfa6"/>${you('#f0c9a0', '#5b3420', '#2c2238')}</svg>`;
+function picture(id) {
+  const [says, box, art] = id === 'front' ? ['The front page of the newspaper', '0 0 240 172', frontPicture] : PRESENTS[id];
+  // The tiger on the desk has a clip path with the same name.
+  return `<svg class="gift ${id}" viewBox="${id === 'tiger' ? '0 -14 460 354' : box}" font-family="'DM Mono', Consolas, monospace" font-weight="500" role="img" aria-label="${says}: World’s best actuary!">${art.replaceAll('fur', 'fur-picture')}</svg>`;
+}
+
+return { PRESENTS, PAW, FRONT_PAGE, PRESENT_ORDER, picture };
 })();
 
 // What the game says, on the desk and the phone: headlines, letters and reports.
@@ -1705,7 +1726,7 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     const change = Math.round(100 * (now / before - 1));
     return card(`${esc(year.product.name)}`, `<b class="big">${r.won ? `${money(Math.abs(r.profit))} ${r.profit < 0 ? 'loss' : 'profit'}` : 'They went elsewhere'}</b>${r.won ? 'They signed! ' : 'No premium, no claims. '}You quoted <b style="display:inline">${money(r.price)}</b>. The fair price was <b style="display:inline">${money(r.truth.fair)}</b>. Shares ${change ? `${change > 0 ? 'up' : 'down'} ${Math.abs(change)}%` : 'flat'} at $${now.toFixed(2)}.<div class="pair"><button class="go soft" data-why>What happened?</button><button class="go" data-next>${isOver(game) ? 'See how you did' : 'Next client'}</button></div>`);
   }
-  const notif = ({ from, title, text, date }, tag = 'div') => `<${tag} class="notif"><i aria-hidden="true">${from.replace(/^(the|your) /i, '')[0].toUpperCase()}</i><span><small>${esc(from)} · ${date}</small><b>${esc(title)}</b>${esc(text)}</span></${tag}>`;
+  const notif = ({ from, title, text, date, present }, tag = 'div') => `<${tag} class="notif"><i aria-hidden="true">${from.replace(/^(the|your) /i, '')[0].toUpperCase()}</i><span><small>${esc(from)} · ${date}</small><b>${esc(title)}</b>${esc(text)}${present ? picture(present) : ''}</span></${tag}>`;
 
   function status() {
     const now = sharePrices(game).at(-1);
@@ -1750,8 +1771,8 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     price = amount;
     namePrice(game, year, price);
     picked = null; latest = []; tab = 'home'; fresh = true;
-    const r = year.result, letter = letters(badLosses(game), goodResults(game)).at(-1);
-    if (letter?.number === year.number) history.unshift({ round: game.history.length, from: letter.who[0].toUpperCase() + letter.who.slice(1), title: letter.subject, text: letter.says, date: year.date });
+    const r = year.result, praised = goodResults(game), letter = letters(badLosses(game), praised).at(-1);
+    if (letter?.number === year.number) history.unshift({ round: game.history.length, from: letter.who[0].toUpperCase() + letter.who.slice(1), title: letter.subject, text: letter.says, date: year.date, present: letter.good && PRESENT_ORDER[praised.length - 1] });
     const size = money(Math.abs(r.profit));
     const lines = !r.won ? ['Insurer loses customer, blames customer.']
       : r.profit < 0 ? [`Insurer loses ${size}, calls it “character building”.`, `Insurer loses ${size}, blames the weather.`]
@@ -2007,6 +2028,7 @@ function drawPresents() {
   $('stage').classList.toggle('special', Boolean(front) && !old);
   $('front').classList.toggle('old', old);
   $('paw').classList.toggle('here', old);
+  $('presents').hidden = !earned.length;
 }
 
 function draw() {
@@ -2042,6 +2064,10 @@ $('tray').onclick = () => {
   const { date, who, subject, says, look } = mail().at(-1);
   openUp(subject, `<p>${date}, from ${who}</p><p class="says">${esc(says)}</p>`, `post ${look}`);
 };
+// The later presents hide the earlier ones, so clicking any of them shows them all.
+const seePresents = () => openUp('Your presents', `<ul class="gifts">${mail().filter(({ good }) => good).map(({ who, date }, k) => `<li>${picture(PRESENT_ORDER[k])}From ${who}, ${date}</li>`).join('')}</ul>`);
+$('presents').onclick = seePresents;
+$('stage').addEventListener('click', (e) => { if (e.target.closest('.present, #front')) seePresents(); });
 $('dialog').onclick = (e) => { if (e.target === $('dialog') || e.target.closest('[data-close]')) $('dialog').close(); };
 
 $('screen').addEventListener('input', ({ target }) => {
