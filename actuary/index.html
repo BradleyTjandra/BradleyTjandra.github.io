@@ -376,8 +376,8 @@ body { margin: 0; min-height: 100vh; background: #265a52; }
 </style>
 <script>
 // Phones get the phone look, held either way up. Everything else gets the desk.
-// It's chosen once, so that turning the phone or resizing the window can't restart the game.
-const onPhone = matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches;
+const phoneSize = matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)');
+const onPhone = phoneSize.matches;
 document.getElementById(onPhone ? 'desk-look' : 'phone-look').remove();
 </script>
 </head>
@@ -408,12 +408,16 @@ function createRng(seed, label = '') {
     state = Math.imul(state ^ char.codePointAt(0), 0x01000193);
   }
   // mulberry32
-  return () => {
+  const next = () => {
     state = (state + 0x6d2b79f5) | 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  // Where the stream has got to, so that a saved game can carry on from the same place.
+  next.position = () => state;
+  next.moveTo = (position) => { state = position; };
+  return next;
 }
 
 // Policies, research and the price band. Hidden reasons switch on traits.
@@ -598,8 +602,9 @@ function bandFrom(samples, coverage) {
 
 
 
-function createGame(seed, data) {
-  return { seed, data, model: createReasonModel(data), year: 0, appetite: 0, history: [], used: new Set() };
+// `moves` and `bands` are what save.js keeps. `savedBands` are the bands of a saved game that is being played again.
+function createGame(seed, data, savedBands = []) {
+  return { seed, data, model: createReasonModel(data), year: 0, appetite: 0, history: [], used: new Set(), moves: [], bands: [], savedBands: [...savedBands] };
 }
 
 const levelOf = (game, appetite = game.appetite) => {
@@ -631,19 +636,27 @@ function startYear(game) {
     rng: { research: stream('research'), band: stream('band'), result: stream('result') },
   };
   year.band = priceBand(game, year);
+  if (number > 1) game.moves.push('next');
   return year;
 }
 
 // The band in dollars: a true 90% range for the fair price. It uses how many traits the
 // policy has, so finding them all leaves only luck. The page doesn't show that number.
 function priceBand(game, year) {
+  const { at, ...band } = game.savedBands.shift() ?? workOutBand(game, year);
+  year.rng.band.moveTo(at);
+  game.bands.push({ ...band, at });
+  return band;
+}
+
+function workOutBand(game, year) {
   const { bandSamples, bandCoverage, profitLoading } = game.data.params.pricing;
   const fits = samplePolicies(game.model, year.known, year.size, bandSamples, year.rng.band);
   const { low, middle, high } = bandFrom(fits, bandCoverage);
   const dollars = year.product.baseCost * profitLoading;
   // Widening both sides equally can dip below what any policy could cost.
   const cheapest = fits.reduce((m, x) => Math.min(m, x.claims), Infinity);
-  return { low: Math.max(low, cheapest) * dollars, middle: middle * dollars, high: high * dollars };
+  return { low: Math.max(low, cheapest) * dollars, middle: middle * dollars, high: high * dollars, at: year.rng.band.position() };
 }
 
 function investigate(game, year, investigationId) {
@@ -667,6 +680,7 @@ function investigate(game, year, investigationId) {
     }
   }
   year.band = priceBand(game, year);
+  game.moves.push(investigationId);
   return { ...report, band: year.band };
 }
 
@@ -710,6 +724,7 @@ function namePrice(game, year, price) {
   if (won) game.appetite += gain;
 
   year.result = { won, price, claims, profit: won ? price - claims : 0, truth, levelBefore: before, level: levelOf(game) };
+  game.moves.push(price);
   game.history.push({ number: year.number, date: year.date, product: year.product, ...year.result });
   return year.result;
 }
@@ -750,6 +765,97 @@ function summary(game) {
   const premiums = won.reduce((s, y) => s + y.price, 0);
   const profit = won.reduce((s, y) => s + y.profit, 0);
   return { turns: game.history.length, won: won.length, premiums, profit, margin: premiums ? profit / premiums : 0, level: levelOf(game) };
+}
+
+// Opens the game part-way through, so that a screen can be checked without playing up to it.
+// play.html#seed/good*3,bad plays three good rounds and a bad loss. The README lists the steps.
+
+
+// What each kind of round quotes, as a multiple of the fair price. They follow the game's own
+// rules: a customer always signs at the fair price or less, and never at twice the fair price.
+const QUOTES = { good: 1, bad: 0.5, lost: 2 };
+
+// The address holds the seed, then perhaps a slash and the steps to play.
+function readAddress(hash) {
+  const [, seed, plan] = /^#?([^/]*)(.*)$/.exec(hash);
+  return { seed: seed || (plan ? 'jump' : undefined), plan };
+}
+
+function readSteps(plan) {
+  return plan.slice(1).split(',').filter(Boolean).flatMap((step) => {
+    const [, name, times = 1] = /^(good|bad|lost|ask|next|level[1-8])(?:\*(\d+))?$/.exec(step) ?? [];
+    if (!name) throw new Error(`Can't jump to "${step}". Use good, bad, lost, ask, next or level1 to level8, such as good*3,bad`);
+    return new Array(Number(times)).fill(name);
+  });
+}
+
+// `now` gives the game and its current round. The rest do what the buttons do.
+function playSteps(plan, { now, ask, quote, next }) {
+  for (const step of readSteps(plan)) {
+    const { game, year } = now();
+    if (step === 'next') {
+      if (!year.result) throw new Error('There is no result to go on from');
+      next();
+      continue;
+    }
+    if (year.result && isOver(game)) throw new Error('The game has no rounds left');
+    if (step.startsWith('level')) {
+      game.appetite = (Number(step.slice(5)) - 1) * game.data.params.ladder.appetitePerLevel + 0.01;
+      // Each level has its own clients, so start this round again.
+      if (!year.result) {
+        game.year--;
+        game.used.delete(year.product.id);
+      }
+      next();
+      continue;
+    }
+    if (year.result) next();
+    const round = now().year;
+    if (step === 'ask') ask(game.model.investigations[round.asked.length % game.model.investigations.length].id);
+    else quote(explain(game, round).fair * QUOTES[step]);
+  }
+}
+
+// Keeps a game in the browser's storage, as its seed and the player's moves.
+// Playing the moves again rebuilds the game exactly, because all its luck comes from the seed.
+// The bands are kept too, because working them out again takes seconds.
+
+
+// `rules` identifies the content and rules. Moves only fit the version they were made in.
+const packGame = ({ seed, moves, bands }, rules) => JSON.stringify({ rules, seed, moves, bands });
+
+// A move is an investigation's id, a price, or 'next' for going on to the next client.
+function playMoves(moves, { ask, quote, next }) {
+  for (const move of moves) {
+    if (move === 'next') next();
+    else if (typeof move === 'number') quote(move);
+    else ask(move);
+  }
+}
+
+// Gives the saved game, or nothing if there isn't one that still works.
+function readSave(text, rules, data) {
+  try {
+    const saved = JSON.parse(text);
+    if (saved?.rules !== rules || typeof saved.seed !== 'string') return;
+    // One band for each client and each investigation.
+    if (saved.bands.length !== 1 + saved.moves.filter((m) => typeof m !== 'number').length) return;
+    if (!saved.bands.every((b) => [b.low, b.middle, b.high, b.at].every(Number.isFinite))) return;
+    // Try the moves without a page, so that a damaged game can't break the real one.
+    const game = createGame(saved.seed, data, saved.bands);
+    let year = startYear(game);
+    playMoves(saved.moves, {
+      ask: (id) => investigate(game, year, id),
+      quote: (price) => namePrice(game, year, price),
+      next: () => {
+        if (!year.result || isOver(game)) throw new Error('Not a move');
+        year = startYear(game);
+      },
+    });
+    return saved;
+  } catch {
+    // Damaged, so start afresh.
+  }
 }
 
 
@@ -1643,6 +1749,38 @@ const verdict = (s) => (!s.won ? 'You never wrote a policy. Flawless, in a way.'
 const future = (level) => (level === 0 ? 'Nothing happened. Fifty years on, it is still cars and planes.' : level < 3 ? 'The world got a little more interesting.' : level < 6 ? 'Humanity is out among the stars, partly on your prices.' : 'You made a world where anything goes. Somebody has to pay for it.');
 
 
+// Usually empty. It can hold a seed, and steps for jumping to a screen: see jump.js.
+const address = readAddress(location.hash);
+// A new game drops them, so that refreshing doesn't bring the old game back.
+function clearAddress() {
+  if (!location.hash) return;
+  history.replaceState(null, '', location.href.split('#')[0]);
+  saving = true;
+}
+// Typing a new address only changes the part after the #, which doesn't load the page again by itself.
+addEventListener('hashchange', () => location.reload());
+
+// The game is kept in the browser's storage after every move. A game from a typed address isn't,
+// so that looking at a screen can't replace the game you were playing.
+const SAVED = 'actuary-game', RULES = '407fd1b8ae33';
+let saving = !location.hash;
+let saved;
+try { if (saving) saved = readSave(localStorage.getItem(SAVED), RULES, data); } catch { saving = false; } // Some browsers block storage.
+function keepGame(game) {
+  if (!saving) return;
+  try { localStorage.setItem(SAVED, packGame(game, RULES)); } catch { saving = false; }
+}
+
+// When the window becomes phone-sized, or stops being, open the page again with the other look.
+// Without a saved game that would restart it, so then the look stays put.
+function changeLook() {
+  // A tablet's keyboard can shrink the page to a phone's height, so wait until the typing is done.
+  const typing = matchMedia('(pointer: coarse)').matches && document.activeElement?.type === 'number';
+  if (saving && !typing && phoneSize.matches !== onPhone) location.reload();
+}
+phoneSize.addEventListener('change', changeLook);
+addEventListener('focusout', () => setTimeout(changeLook, 500));
+
 if (onPhone) {
 // The game on a phone: a home screen with a notification for each result, and an app for quotes.
 // play.html and the mock-up both use it. tools/build.js joins it to the game's rules, so it has no imports.
@@ -1669,7 +1807,9 @@ const UMBRELLA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v4M2
 const newSeed = () => Math.random().toString(36).slice(2, 8);
 let phones = 0;
 // A phone inside `home`. `still` is for showing many at once, with simpler paintings.
-function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, seed = newSeed(), onChange = () => {}, say = () => {} } = {}) {
+function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, seed = newSeed(), saved, onChange = () => {}, onAgain = () => {}, say = () => {} } = {}) {
+  // Playing a saved game's moves again doesn't need drawing until the end.
+  let quiet = Boolean(saved);
   let game, year, first, opening, order, latest, price, picked, report, tab, busy, ended, history, painted, lastBand, fresh, open10;
   home.innerHTML = `<div class="phone"><div class="case"></div><div class="screen"><div class="status"></div><div class="main">
     <section class="look" aria-label="Quotes app"></section><section class="cost" aria-label="Home screen" style="display:contents"><div class="wall"><div class="home" role="img"></div></div><div class="feed"></div><div class="dock"></div></section></div>
@@ -1685,10 +1825,13 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
   // Draws the old range first, so that the new one can slide in from it.
   const bar = () => `<span class="bar"><i class="was" style="${place(first)}"></i><i class="now" style="${place(lastBand)}"></i></span>`;
 
-  function begin(level) {
-    game = createGame(seed, data);
+  function begin(level, bands) {
+    game = createGame(seed, data, bands);
     // Only the mock-up skips ahead. The date then suits the technology.
     if (level) { game.appetite = level * data.params.ladder.appetitePerLevel + 0.01; game.year = level; }
+    firstRound();
+  }
+  function firstRound() {
     history = []; tab = firstTab;
     next();
     news('Local insurer hires new actuary. Shares unmoved.');
@@ -1701,13 +1844,16 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     order = [...opening]; latest = []; price = picked = null; report = ''; busy = ended = false; open10 = true;
     if (history.length) { tab = 'look'; draw(); }
   }
+  function goOn() {
+    if (isOver(game)) { ended = true; draw(); } else if (game.history.length) next(); else firstRound();
+  }
   // Each round adds a headline, and a letter if it went badly.
   const news = (story) => history.unshift({ round: game.history.length, from: 'The Daily Risk', title: HEADLINES[levelOf(game)], text: story, date: year.date });
   function feed() {
     const now = history.filter((n) => n.round === history[0].round);
     $('.feed').classList.toggle('fresh', !!year.result && fresh);
     fresh = false;
-    $('.feed').innerHTML = `${important()}<hr>${now.map((n) => notif(n)).join('')}${history.length > now.length ? '<button class="earlier" data-earlier>Earlier news and letters</button>' : ''}`;
+    $('.feed').innerHTML = `${important()}<hr>${now.map((n) => notif(n)).join('')}${history.length > now.length ? '<button class="earlier" data-earlier>Earlier news and letters</button>' : ''}${year.result && !isOver(game) ? '<button class="earlier" data-restart>Start a new game</button>' : ''}`;
     const waiting = !year.result;
     $('.dock').innerHTML = `<button class="app" data-tab="look" aria-label="Open Quotes${waiting ? ', 1 client waiting' : ''}"><span class="icon">${UMBRELLA}</span><small>Quotes</small>${waiting ? '<b>1</b>' : ''}</button>`;
   }
@@ -1746,6 +1892,7 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
   }
   const slide = () => (price ? Math.min(1000, (1000 * price) / scale()) : 500);
   function draw() {
+    if (quiet) return;
     const level = levelOf(game);
     $('.phone').className = `phone l${level}`;
     $('.case').innerHTML = FRAMES[level][1].replaceAll('@@', id);
@@ -1765,7 +1912,7 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
       home.offsetWidth; // Settle the old range before moving it.
       for (const i of home.querySelectorAll('.now')) i.style.cssText = place(lastBand);
     }
-    onChange(level, year, seed);
+    onChange(level, year, game);
   }
   function quote(amount) {
     price = amount;
@@ -1779,7 +1926,16 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
       : [`Insurer makes ${size}. Customers would like a word.`, `Insurer makes ${size} doing something with spreadsheets.`];
     news(lines[Math.floor(createRng(game.seed, `news-${year.number}`)() * lines.length)]);
     draw();
-    say($('.main1 span').innerText);
+    if (!quiet) say($('.main1 span').innerText);
+  }
+  function ask(which) {
+    const { there: finds, askedBefore, leads } = investigate(game, year, which);
+    latest = finds;
+    order.unshift(...latest);
+    report = `<b>${esc(game.model.investigations.find((v) => v.id === which).short)}:</b> ${outcome(finds, leads, askedBefore, (i) => trait(i).name, 'your list')}`;
+    busy = false; picked = null;
+    if (!left()) open10 = false; // Make room for everything you found.
+    draw();
   }
   function open(title, body) {
     $('.sheet').hidden = false;
@@ -1801,20 +1957,15 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     else if ('ask' in d) {
       busy = true; research();
       setTimeout(() => {
-        const { there: finds, askedBefore, leads } = investigate(game, year, picked);
-        latest = finds;
-        order.unshift(...latest);
-        report = `<b>${esc(game.model.investigations.find((v) => v.id === picked).short)}:</b> ${outcome(finds, leads, askedBefore, (i) => trait(i).name, 'your list')}`;
-        busy = false; picked = null;
-        if (!left()) open10 = false; // Make room for everything you found.
-        draw();
+        ask(picked);
         say($('.about p').textContent);
       }, 350);
     }
     else if (d.step) { price = Math.max(1e5, price ? price + d.step * 1e5 : Math.round(year.band.low / 1e5) * 1e5); research(); $(`[data-step="${d.step}"]`).focus({ preventScroll: true }); }
     else if ('send' in d) quote(price);
-    else if ('next' in d) { if (isOver(game)) { ended = true; draw(); } else next(); }
-    else if ('again' in d) { seed = newSeed(); begin(0); }
+    else if ('next' in d) goOn();
+    else if ('restart' in d) open('Start a new game?', '<p>You’ll lose this one.</p><button class="go wide" data-again>Start a new game</button>');
+    else if ('again' in d) { $('.sheet').hidden = true; seed = newSeed(); onAgain(); begin(0); }
     else if ('known' in d) open(year.product.name, `<p>The broker says: “${esc(year.product.pitch)}”</p>` + order.map((i) => `<div class="clue${mine(i)}">${esc(trait(i).name)}<small>${esc(trait(i).clues[0])}</small></div>`).join(''));
     else if ('earlier' in d) open('News and letters', history.map((n) => notif(n)).join(''));
     else if ('why' in d) {
@@ -1826,15 +1977,23 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     else if ('close' in d) $('.sheet').hidden = true;
   };
   home.onkeydown = (e) => { if (e.key === 'Escape') $('.sheet').hidden = true; };
-  begin(start);
-  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw };
+  const controls = { now: () => ({ game, year }), ask: (which) => { tab = 'look'; ask(which); }, quote, next: goOn };
+  begin(start, saved?.bands);
+  if (saved) {
+    playMoves(saved.moves, controls);
+    quiet = false;
+    draw();
+  }
+  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw, controls };
 }
 const phone = mount(document.getElementById('frame'), {
-  seed: location.hash.slice(1) || undefined,
-  // The address keeps the seed, so a game can be replayed.
-  onChange: (level, year, seed) => history.replaceState(null, '', `#${seed}`),
+  seed: address.seed ?? saved?.seed,
+  saved,
+  onChange: (level, year, game) => keepGame(game),
+  onAgain: clearAddress,
   say: (text) => { document.getElementById('say').textContent = text; },
 });
+playSteps(address.plan, phone.controls);
 addEventListener('resize', phone.redraw);
 } else {
 // What the page does on a computer: draws the desk, answers clicks, and stacks the desk in a narrow window.
@@ -1864,12 +2023,31 @@ const trait = (i) => game.model.traits[i];
 const there = () => year.known.flatMap((k, i) => (k === 1 ? [i] : []));
 // Notes from the folder come first, then finds in the order they turned up.
 let order = [];
+// Playing a saved game's moves again doesn't need drawing until the end.
+let quiet = false;
 
-function newGame(seed = Math.random().toString(36).slice(2, 8)) {
-  // The address keeps the seed, so a game can be replayed.
-  history.replaceState(null, '', `#${seed}`);
-  game = createGame(seed, data);
+function newGame(seed = Math.random().toString(36).slice(2, 8), bands = []) {
+  game = createGame(seed, data, bands);
   nextYear();
+}
+// What the buttons do. jump.js uses them too.
+const goOn = () => { if (isOver(game)) { ended = true; draw(); } else nextYear(); };
+function quote(amount) {
+  price = amount;
+  namePrice(game, year, price);
+  latest = [];
+  draw();
+}
+function ask(id) {
+  const { there: finds, askedBefore, leads } = investigate(game, year, id);
+  latest = finds;
+  order.push(...latest);
+  report = `<b>${esc(game.model.investigations.find((v) => v.id === id).short)}:</b> ${outcome(finds, leads, askedBefore, (i) => trait(i).name, 'the board')}`;
+  busy = false;
+  if (quiet) return;
+  drawBoard();
+  drawScreen();
+  keepGame(game);
 }
 function nextYear() {
   year = startYear(game);
@@ -1986,7 +2164,7 @@ function resultPane() {
     <p style="margin:0 0 8px">You quoted <b>${money(r.price)}</b>. The fair price was <b>${money(r.truth.fair)}</b>.${r.won ? ` Claims came to ${money(r.claims)}.` : ''}${post}</p>
     ${chart()}
     <p class="news">${progress(r)}</p>
-    <div><button class="more" data-why>What was really going on?</button></div>`;
+    <div class="row"><button class="more" data-why>What was really going on?</button>${isOver(game) ? '' : '<button class="more" data-restart>Start a new game</button>'}</div>`;
 }
 
 function endPane() {
@@ -2032,6 +2210,7 @@ function drawPresents() {
 }
 
 function draw() {
+  if (quiet) return;
   const level = levelOf(game);
   drawView(level);
   $('phone').innerHTML = PHONES[level][1];
@@ -2048,6 +2227,7 @@ function draw() {
   drawPresents();
   drawBoard();
   drawScreen();
+  keepGame(game);
 }
 
 function openUp(title, body, look = '') {
@@ -2068,7 +2248,15 @@ $('tray').onclick = () => {
 const seePresents = () => openUp('Your presents', `<ul class="gifts">${mail().filter(({ good }) => good).map(({ who, date }, k) => `<li>${picture(PRESENT_ORDER[k])}From ${who}, ${date}</li>`).join('')}</ul>`);
 $('presents').onclick = seePresents;
 $('stage').addEventListener('click', (e) => { if (e.target.closest('.present, #front')) seePresents(); });
-$('dialog').onclick = (e) => { if (e.target === $('dialog') || e.target.closest('[data-close]')) $('dialog').close(); };
+function again() {
+  clearAddress();
+  newGame();
+  toScreen();
+}
+$('dialog').onclick = (e) => {
+  if (e.target === $('dialog') || e.target.closest('[data-close], [data-again]')) $('dialog').close();
+  if (e.target.closest('[data-again]')) again();
+};
 
 $('screen').addEventListener('input', ({ target }) => {
   // Prices go in steps of $0.1m, however they are entered.
@@ -2083,9 +2271,7 @@ $('screen').addEventListener('input', ({ target }) => {
 $('screen').addEventListener('submit', (e) => {
   e.preventDefault();
   if (busy || !(price > 0)) return;
-  namePrice(game, year, price);
-  latest = [];
-  draw();
+  quote(price);
   toScreen();
 });
 $('screen').addEventListener('click', (e) => {
@@ -2096,24 +2282,17 @@ $('screen').addEventListener('click', (e) => {
     drawScreen();
     // Let the page repaint before the band is worked out.
     setTimeout(() => {
-      const { there: finds, askedBefore, leads } = investigate(game, year, b.dataset.ask);
-      latest = finds;
-      order.push(...latest);
-      report = `<b>${esc(game.model.investigations.find((v) => v.id === b.dataset.ask).short)}:</b> ${outcome(finds, leads, askedBefore, (i) => trait(i).name, 'the board')}`;
-      busy = false;
-      drawBoard();
-      drawScreen();
+      ask(b.dataset.ask);
       $('say').textContent = $('screen').querySelector('.report').textContent;
     }, 350);
   } else if ('why' in b.dataset) {
     openUp('What was really going on', breakdown());
   } else if ('next' in b.dataset) {
-    if (isOver(game)) { ended = true; draw(); } else nextYear();
+    goOn();
     toScreen();
-  } else if ('again' in b.dataset) {
-    newGame();
-    toScreen();
-  }
+  } else if ('restart' in b.dataset) {
+    openUp('Start a new game?', '<p>You’ll lose this one.</p><button class="go" data-again>Start a new game</button> ');
+  } else if ('again' in b.dataset) again();
 });
 
 function fit() {
@@ -2132,7 +2311,15 @@ function fit() {
 $('caps').innerHTML = [0, 1, 2].map((r) => Array.from({ length: 12 }, (_, k) => `<rect x="${22 - r * 3 + k * (29 + r * .4)}" y="${11 + r * 17}" width="24" height="13" rx="3"/>`).join('')).join('') + '<rect x="100" y="62" width="180" height="12" rx="3"/>';
 addEventListener('resize', fit);
 fit();
-newGame(location.hash.slice(1) || undefined);
+const controls = { now: () => ({ game, year }), ask, quote, next: goOn };
+quiet = Boolean(saved);
+newGame(address.seed ?? saved?.seed, saved?.bands);
+if (saved) {
+  playMoves(saved.moves, controls);
+  quiet = false;
+  draw();
+}
+playSteps(address.plan, controls);
 // The notes are sized to their writing, so size them again whenever a font arrives.
 document.fonts.addEventListener('loadingdone', fit);
 }
