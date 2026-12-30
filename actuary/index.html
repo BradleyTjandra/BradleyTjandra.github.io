@@ -957,13 +957,31 @@ function playSteps(plan, { now, ask, quote, next }) {
 const packGame = ({ seed, moves, bands }, rules) => JSON.stringify({ rules, seed, moves, bands });
 
 // A move is an investigation's id, a price, or 'next' for going on to the next client.
-function playMoves(moves, { ask, quote, next }) {
+// In boss mode it can also be a switch: see keepSwitches.
+function playMoves(moves, { ask, quote, next, level, letters }) {
   for (const move of moves) {
     if (move === 'next') next();
+    else if (move.look !== undefined) letters(move.look, move.count);
+    else if (move.level !== undefined) level(move.level);
     else if (typeof move === 'number') quote(move);
     else ask(move);
   }
 }
+
+// Makes boss mode's switches count as moves, so that its game can be played again too.
+const keepSwitches = ({ now, level, letters }) => ({
+  now,
+  level: (to) => {
+    const { moves } = now().game, { length } = moves;
+    level(to);
+    // Switching can start the round again. Playing the switch again does that too, so it isn't a move of its own.
+    moves.splice(length, Infinity, { level: to });
+  },
+  letters: (look, count) => {
+    letters(look, count);
+    now().game.moves.push({ look, count });
+  },
+});
 
 // Gives the saved game, or nothing if there isn't one that still works.
 function readSave(text, rules, data) {
@@ -2132,6 +2150,15 @@ const SAVED = 'actuary-game', RULES = '94367bb52305';
 let saving = !location.hash && self === top;
 let saved;
 try { if (saving) saved = readSave(localStorage.getItem(SAVED), RULES, data); } catch { saving = false; } // Some browsers block storage.
+// Changing look opens the page again, so boss mode's game is handed over just for that. See changeLook.
+const HANDED = 'actuary-game-boss';
+if (self !== top && !location.hash) {
+  try {
+    const handed = JSON.parse(sessionStorage.getItem(HANDED));
+    sessionStorage.removeItem(HANDED);
+    if (handed?.rules === RULES) saved = handed;
+  } catch { /* Some browsers block storage. */ }
+}
 function keepGame(game) {
   if (window.boss) dispatchEvent(new Event('drawn'));
   if (!saving) return;
@@ -2157,11 +2184,15 @@ function openingPage({ game, year }, { onNew, onClose }) {
 }
 
 // When the window becomes phone-sized, or stops being, open the page again with the other look.
-// Without a saved game that would restart it, so then the look stays put.
+// Boss mode's game is handed to the new page. Without either, that would restart the game, so the look stays put.
 function changeLook() {
   // A tablet's keyboard can shrink the page to a phone's height, so wait until the typing is done.
   const typing = matchMedia('(pointer: coarse)').matches && document.activeElement?.type === 'number';
-  if (saving && !typing && phoneSize.matches !== onPhone) location.reload();
+  if (typing || phoneSize.matches === onPhone) return;
+  if (window.boss && !location.hash) {
+    try { sessionStorage.setItem(HANDED, packGame(window.boss.now().game, RULES)); } catch { return; }
+  } else if (!saving) return;
+  location.reload();
 }
 phoneSize.addEventListener('change', changeLook);
 addEventListener('focusout', () => setTimeout(changeLook, 500));
@@ -2372,13 +2403,7 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
   };
   home.onkeydown = (e) => { if (e.key === 'Escape') $('.sheet').hidden = true; };
   const controls = { now: () => ({ game, year }), ask: (which) => { tab = 'look'; ask(which); }, quote, next: goOn };
-  begin(start, saved?.bands);
-  if (saved) {
-    playMoves(saved.moves, controls);
-    quiet = false;
-    draw();
-  }
-  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw, again, openApp: () => { if (!year.result) { tab = 'look'; draw(); } }, controls, switches: {
+  const switches = keepSwitches({
     now: controls.now,
     level: (level) => {
       setLevel(game, level);
@@ -2398,7 +2423,14 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
       history = [latest, ...post.map((_, k) => asNews(post, k, k === post.length - 1 ? latest.round : -1)).reverse(), ...older];
       draw();
     },
-  } };
+  });
+  begin(start, saved?.bands);
+  if (saved) {
+    playMoves(saved.moves, { ...controls, ...switches });
+    quiet = false;
+    draw();
+  }
+  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw, again, openApp: () => { if (!year.result) { tab = 'look'; draw(); } }, controls, switches };
 }
 const phone = mount(document.getElementById('frame'), {
   seed: address.seed ?? saved?.seed,
@@ -2736,7 +2768,7 @@ $('caps').innerHTML = [0, 1, 2].map((r) => Array.from({ length: 12 }, (_, k) => 
 addEventListener('resize', fit);
 fit();
 const controls = { now: () => ({ game, year }), ask, quote, next: goOn };
-offerSwitches({
+const switches = keepSwitches({
   now: controls.now,
   level: (level) => {
     setLevel(game, level);
@@ -2745,10 +2777,11 @@ offerSwitches({
   },
   letters: (look, count) => { setLetters(game, look, count, year.date); draw(); },
 });
+offerSwitches(switches);
 quiet = Boolean(saved);
 newGame(address.seed ?? saved?.seed, saved?.bands);
 if (saved) {
-  playMoves(saved.moves, controls);
+  playMoves(saved.moves, { ...controls, ...switches });
   quiet = false;
   draw();
 }
