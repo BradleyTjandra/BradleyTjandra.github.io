@@ -33,7 +33,7 @@ select { width: 210px; padding: 0 6px; }
 // The live game is the index page of the folder above. In the project, it is play.html.
 const frame = document.querySelector('iframe');
 const level = document.getElementById('level'), letters = document.getElementById('letters');
-const bosses = ['Manager', 'Head of Pricing', 'CUO', 'CEO', 'Board', 'Shareholders'];
+const bosses = ['Manager', 'GM Pricing', 'CUO', 'CEO', 'Board', 'Shareholders'];
 for (let k = 0; k < 8; k++) level.add(new Option(`Level ${k + 1} of 8`, k));
 bosses.map((name, k) => new Option(`Angry: ${name}`, `from${k + 1}`)).reverse().forEach((o) => letters.add(o));
 letters.add(new Option('No letters yet', '', true, true));
