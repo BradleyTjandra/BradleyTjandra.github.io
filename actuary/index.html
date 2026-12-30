@@ -31,9 +31,9 @@
   @keyframes crawl { from { transform: translateX(-22px); } to { transform: translateX(16px); } }
   @keyframes twinkle { from { transform: scale(.25); opacity: .1; } }
 }
-/* The picture at the end of a game, on the desk and the phone. Its names start with e-, so neither look changes it. */
-#end { box-sizing: border-box; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; overflow: clip; background: #2f6b62; color: #2c2238; font: 15px/1.3 'DM Mono', Consolas, monospace; }
-#end *, #end ::before, #end ::after { box-sizing: border-box; }
+/* The picture at the end of a game, on the desk and the phone. The opening page uses its wall, desk and window. Its names start with e-, so neither look changes it. */
+#end, #start { box-sizing: border-box; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; overflow: clip; background: #2f6b62; color: #2c2238; font: 15px/1.3 'DM Mono', Consolas, monospace; }
+#end *, #end ::before, #end ::after, #start *, #start ::before, #start ::after { box-sizing: border-box; }
 /* The script sets the size and scales it to fit. The wall and desk carry on past its edges. */
 .e-stage { position: absolute; left: 50%; top: 50%; width: 400px; height: 760px; }
 .e-stage.across { width: 1200px; }
@@ -73,6 +73,41 @@
 .e-buttons { left: 14px; right: 14px; bottom: 8px; display: flex; gap: 10px; justify-content: center; z-index: 4; }
 .e-buttons button { flex: 1; max-width: 220px; min-height: 42px; padding: 0 10px; font: inherit; font-weight: 500; cursor: pointer; color: #2c2238; background: #fffaea; border: 2px solid #2c2238; box-shadow: 2px 2px 0 #2c2238; }
 .e-buttons [data-again] { color: #fff; background: #c23f1a; } #end button:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+/* The opening page and how to play, on the desk and the phone. The wall, desk and window are in end.css. */
+#start h1, #start h2, #start h3, #start p { margin: 0; }
+#start button { min-height: 46px; padding: 0 16px; font: inherit; font-weight: 500; cursor: pointer; color: #2c2238; background: #fffaea; border: 2px solid #2c2238; box-shadow: 2px 2px 0 #2c2238; }
+#start .s-go { color: #fff; background: #c23f1a; } #start button:focus-visible, .s-paper:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+.s-photo { display: block; width: 120px; padding: 6px 6px 14px; background: #fff; box-shadow: 2px 6px 9px rgb(24 10 14 / .4); } .s-photo svg { display: block; width: 100%; }
+
+/* In a tall window the title is a sign over the view. In a wide one it's painted on the wall. */
+.s-title { left: 28px; top: 30px; width: 344px; padding: 14px 18px 16px; background: #fffaea; border: 2px solid #2c2238; border-radius: 12px; box-shadow: 3px 4px 0 rgb(24 10 14 / .35); }
+#start .s-title h1 { font: 500 35px/1.05 'DM Mono', Consolas, monospace; } #start .s-title p { margin-top: 10px; font-size: 16px; }
+.s-umbrella { position: absolute; right: 16px; top: 12px; width: 54px; color: #e4572e; }
+.s-photos { left: 20px; bottom: 82px; width: 360px; display: flex; justify-content: space-between; }
+.s-photos .s-photo:nth-child(1) { transform: rotate(-5deg); } .s-photos .s-photo:nth-child(2) { transform: translateY(12px) rotate(3deg); } .s-photos .s-photo:nth-child(3) { transform: rotate(6deg); }
+.e-stage .s-buttons { left: 14px; right: 14px; bottom: 12px; } .s-buttons { display: flex; gap: 10px; justify-content: center; }
+.e-stage .s-buttons button { padding: 0 8px; } .e-stage .s-go { flex: 1; max-width: 240px; }
+.across .s-title { left: 530px; top: 34px; width: 640px; padding: 0; background: none; border: 0; box-shadow: none; color: #fffaea; }
+#start .across .s-title h1 { font-size: 84px; line-height: 1; } #start .across .s-title p { margin-top: 20px; font-size: 21px; }
+.across .s-umbrella { right: 0; top: 4px; width: 170px; color: #ff7a4d; }
+.across .s-photos { left: 60px; bottom: 34px; width: 1080px; } .across .s-photo { width: 172px; }
+/* There's only room for three in a tall window. In a wide one they go from ordinary to strange. */
+.e-stage:not(.across) .s-photo:nth-child(n+4) { display: none; }
+.s-photos .s-photo:nth-child(4) { order: -1; transform: translateY(8px) rotate(4deg); } .s-photos .s-photo:nth-child(1) { order: -2; } .s-photos .s-photo:nth-child(5) { order: -1; transform: rotate(-3deg); }
+.across .s-buttons { left: 530px; right: auto; bottom: 306px; justify-content: start; } #start .across .s-buttons button { min-height: 60px; padding: 0 24px; font-size: 20px; } .across .s-go { flex: none; min-width: 200px; max-width: none; }
+
+/* The guide isn't scaled to fit like the pictures, so that it's always big enough to read. */
+.s-how { height: 100%; max-width: 900px; margin: auto; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.s-paper { min-height: 0; overflow: auto; padding: 20px 22px; background: #fffaea; box-shadow: 0 8px 20px rgb(24 10 14 / .4); font-size: 16px; line-height: 1.4; }
+#start h2 { margin-bottom: 6px; font: 500 28px/1.1 'DM Mono', Consolas, monospace; } #start h3 { margin: 8px 0 3px; font: 500 18px/1.2 'DM Mono', Consolas, monospace; }
+.s-paper ol { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px 28px; }
+.s-art { height: 104px; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 14px; background: #d8e6dc; } .s-art > svg { height: 100%; max-width: 100%; }
+.s-art .s-photo { width: 98px; padding: 5px 5px 9px; transform: rotate(-4deg); }
+.s-art i { padding: 14px 12px; background: #ffe27a; font: 18px/1 'Segoe Print', Kalam, cursive; transform: rotate(3deg); box-shadow: 1px 4px 6px rgb(60 30 10 / .3); } .s-art .s-found { background: #ffb9a3; } .s-art .s-found:first-child { transform: rotate(-3deg); }
+.s-how .s-buttons { flex: none; padding-bottom: 4px; }
+@media (max-width: 600px) { .s-paper { padding: 14px 16px; font-size: 15px; } .s-paper ol { margin: 12px 0; gap: 14px; } .s-art { height: 84px; } .s-art .s-photo { width: 78px; } .s-art i { padding: 11px 10px; font-size: 16px; white-space: nowrap; } }
+/* With a game to carry on, a tall window needs two rows of buttons. */
+.e-stage:not(.across) .s-go:not(:only-child) { flex: 0 0 260px; max-width: none; } .e-stage:not(.across) .s-buttons { flex-wrap: wrap; } .e-stage:not(.across):has(.s-go:not(:only-child)) .s-photos { bottom: 134px; }
 </style>
 <style id="desk-look">
 /* The desk, and everything both layouts share. The phone layout is in phone.css. */
@@ -445,6 +480,7 @@ document.getElementById(onPhone ? 'desk-look' : 'phone-look').remove();
 <p id="say" class="sr" role="status"></p>
 <dialog id="dialog" aria-labelledby="title"></dialog>
 <dialog id="end" aria-label="How you did"></dialog>
+<dialog id="start" aria-label="Years of Actuarial Experience"></dialog>
 <script type="module">
 const data = {"params":{"policy":{"reasonsPerPolicy":[2],"liveSources":4,"traitIfReason":0.6,"traitAnyway":0,"traitCap":20,"startingTraits":3},"effects":{"badTrait":1.02,"goodTrait":0.98,"badPair":1.05,"goodPair":0.95,"nastyPair":1.11,"averagePolicy":1.477},"pricing":{"profitLoading":1.2,"winLimit":0.2,"claimsMovement":0.05,"bandCoverage":0.9,"bandSamples":20000},"research":{"perYear":4,"ownTraits":1,"otherTraits":0},"ladder":{"turns":10,"firstYear":2030,"yearsPerTurn":4,"winGain":0.6,"cheapGain":3,"leastGain":0.2,"mostGain":1.4,"appetitePerLevel":1.1},"company":{"sharePrice":10,"worstFall":0.6,"fixedCost":0.12,"ratings":[["AAA",25],["AA",16],["A",9],["BBB",7],["BB",5],["B",3],["CCC",1.5],["D",0]],"letterLoss":0.2,"praiseMarks":[12,15,24,32,42,50]}},"investigations":[{"id":"working-claims","name":"Model the working claims","short":"Working claims","about":"Everyday accidents: what keeps going wrong, and whether they learn from it"},{"id":"cat-claims","name":"Model the cat claims","short":"Cat claims","about":"One big disaster: where everything is kept, and what they can’t do without"},{"id":"handling-expenses","name":"Talk to the claims team","short":"Claims team","about":"The cost of dealing with claims: lawyers, arguments and paperwork"},{"id":"policy-wording","name":"Talk to the policy wording team","short":"Policy wording","about":"The small print: what you’d be promising to cover, and how clear it is"},{"id":"reserving","name":"Talk to the reserving actuary","short":"Reserving actuary","about":"Unfinished claims: how late they’re reported, how long they drag on, and whether the money is there"},{"id":"portfolio-manager","name":"Talk to the portfolio manager","short":"Portfolio manager","about":"Everyone like them: rising costs, shortages, new rules and anything else affecting similar policies"},{"id":"site-visit","name":"Talk to the underwriter","short":"Underwriter","about":"They’ve met the client, so ask about the people: the staff, their training and how they work"},{"id":"risk-engineer","name":"Talk to the risk engineer","short":"Risk engineer","about":"The equipment: how it’s built, tested and repaired"},{"id":"broker","name":"Talk to the broker","short":"Broker","about":"How they deal with insurers: what they tell you, and what they leave out"},{"id":"online","name":"Look them up online","short":"Online","about":"This client: their boss, money, customers and reputation"}],"reasons":[{"id":"chaos","name":"Chaos","kind":"bad","about":"Nobody is in charge and everything happens at once"},{"id":"no-money","name":"No money","kind":"bad","about":"They are nearly broke, so everything is done on the cheap"},{"id":"thrill-seekers","name":"Thrill-seekers","kind":"bad","about":"Danger is the whole point"},{"id":"something-to-hide","name":"Something to hide","kind":"bad","about":"They would rather you didn't look too closely"},{"id":"new-and-unproven","name":"New and unproven","kind":"bad","about":"Nobody has done this before"},{"id":"stuck-in-the-past","name":"Stuck in the past","kind":"bad","about":"“We’ve always done it this way”"},{"id":"fragile-supplies","name":"Fragile supplies","kind":"bad","about":"One late delivery and it all stops"},{"id":"lawsuit-magnet","name":"Lawsuit magnet","kind":"bad","about":"People love suing them"},{"id":"careful-engineers","name":"Careful engineers","kind":"good","about":"They check, then check again"},{"id":"open-and-honest","name":"Open and honest","kind":"good","about":"They tell you everything, even when you didn't ask"},{"id":"happy-team","name":"Happy team","kind":"good","about":"People like it there and stay for years"},{"id":"grown-ups-in-charge","name":"Grown-ups in charge","kind":"good","about":"Well funded and sensibly run"},{"id":"playing-it-safe","name":"Playing it safe","kind":"good","about":"They love a rule"},{"id":"easy-to-get-on-with","name":"Easy to get on with","kind":"good","about":"Every disagreement ends in a handshake"},{"id":"tried-and-tested","name":"Tried and tested","kind":"good","about":"It has all been done a thousand times"},{"id":"quiet-life","name":"Quiet life","kind":"good","about":"They stay out of trouble, and trouble stays away from them"}],"traits":[{"id":"the-same-accident-keeps-happening","name":"Same accident keeps happening","kind":"bad","investigation":"working-claims","reasons":["stuck-in-the-past"],"clues":["“One small fire”, with “one” crossed out"]},{"id":"cuts-corners-on-safety","name":"Cuts corners on safety","kind":"bad","investigation":"working-claims","reasons":["thrill-seekers"],"clues":["The fire exit in the photo is a painting"]},{"id":"reckless-customers","name":"Reckless customers","kind":"bad","investigation":"working-claims","reasons":["thrill-seekers"],"clues":["“Loved by thrill-seekers aged 18 to 22”"]},{"id":"learns-from-mistakes","name":"Learns from mistakes","kind":"good","investigation":"working-claims","reasons":["careful-engineers"],"clues":["“Version 9, now with brakes”"]},{"id":"nothing-worse-than-a-stubbed-toe-in-years","name":"Worst injury: a stubbed toe","kind":"good","investigation":"working-claims","reasons":["careful-engineers"],"clues":["“Accident book: see page 1 (of 1)”"]},{"id":"been-around-for-50-years","name":"Been around for 50 years","kind":"good","investigation":"working-claims","reasons":["tried-and-tested","stuck-in-the-past"],"clues":["The phone number has four digits"],"note":"Proven, but set in its ways"},{"id":"done-the-same-way-for-years","name":"Done the same way for years","kind":"good","investigation":"working-claims","reasons":["tried-and-tested","stuck-in-the-past"],"clues":["The manual’s cover is held on by tape from three decades"],"note":"Proven, but set in its ways"},{"id":"everything-in-one-place","name":"Everything in one place","kind":"bad","investigation":"cat-claims","reasons":["fragile-supplies"],"clues":["One address for the whole business"]},{"id":"relies-on-one-supplier","name":"Relies on one supplier","kind":"bad","investigation":"cat-claims","reasons":["fragile-supplies"],"clues":["“Everything we need comes from Gary”"]},{"id":"always-in-the-wrong-place","name":"Always in the wrong place","kind":"bad","investigation":"cat-claims","reasons":["thrill-seekers"],"clues":["“Stunning views of the volcano”"]},{"id":"damage-heavy","name":"Damage-heavy","kind":"bad","investigation":"cat-claims","reasons":["thrill-seekers"],"clues":["The form lists “dents” as a business activity"]},{"id":"good-backup-systems","name":"Good backup systems","kind":"good","investigation":"cat-claims","reasons":["careful-engineers","grown-ups-in-charge"],"clues":["The form has been sent twice, just in case"]},{"id":"earthquake-proof-everything","name":"Earthquake-proof everything","kind":"good","investigation":"cat-claims","reasons":["careful-engineers"],"clues":["Even the teacups have shock absorbers"]},{"id":"spread-over-a-dozen-sites","name":"Spread over a dozen sites","kind":"good","investigation":"cat-claims","reasons":["grown-ups-in-charge"],"clues":["The map has twelve pins and a spare pin"]},{"id":"always-elsewhere-when-disaster-strikes","name":"Never affected by disasters","kind":"good","investigation":"cat-claims","reasons":["quiet-life"],"clues":["“We were out that day”"]},{"id":"never-needed-the-emergency-plan","name":"Never used the emergency plan","kind":"good","investigation":"cat-claims","reasons":["quiet-life"],"clues":["The emergency plan is still in its wrapping"]},{"id":"already-being-sued","name":"Already being sued","kind":"bad","investigation":"handling-expenses","reasons":["lawsuit-magnet"],"clues":["“We can’t comment on that at this time”"]},{"id":"disputes-everything","name":"Disputes everything","kind":"bad","investigation":"handling-expenses","reasons":["lawsuit-magnet"],"clues":["The form questions the form"]},{"id":"terrible-records","name":"Terrible records","kind":"bad","investigation":"handling-expenses","reasons":["chaos","stuck-in-the-past"],"clues":["“See shoebox”"],"note":"Still on paper, in a shoebox"},{"id":"submits-claims-thrice-or-never","name":"Submits claims thrice or never","kind":"bad","investigation":"handling-expenses","reasons":["chaos"],"clues":["The form is marked “copy of copy of final”"]},{"id":"sends-400-page-replies","name":"Sends 400-page replies","kind":"bad","investigation":"handling-expenses","reasons":["stuck-in-the-past","open-and-honest"],"clues":["The folder needs its own trolley"],"note":"Honest clients leave nothing out. Old-fashioned ones love paper"},{"id":"answers-first-time","name":"Answers first time","kind":"good","investigation":"handling-expenses","reasons":["open-and-honest"],"clues":["Every question is answered, with a small index"]},{"id":"agrees-the-bill-first-time","name":"Agrees the bill first time","kind":"good","investigation":"handling-expenses","reasons":["easy-to-get-on-with","open-and-honest"],"clues":["The invoice comes back with a smiley face"],"note":"There is nothing hidden in the bill"},{"id":"never-been-taken-to-court","name":"Never been taken to court","kind":"good","investigation":"handling-expenses","reasons":["easy-to-get-on-with"],"clues":["Under “lawyer”, someone has written “who?”"]},{"id":"sorts-it-out-over-a-cup-of-tea","name":"Sorts it out over a cup of tea","kind":"good","investigation":"handling-expenses","reasons":["easy-to-get-on-with"],"clues":["The form has a mug ring and a biscuit crumb"]},{"id":"on-the-hook-for-others-mistakes","name":"Pays for others’ mistakes","kind":"bad","investigation":"policy-wording","reasons":["lawsuit-magnet"],"clues":["“We take full responsibility for our suppliers”"]},{"id":"covers-anything-that-happens-ever","name":"“Covers anything, ever”","kind":"bad","investigation":"policy-wording","reasons":["lawsuit-magnet","chaos"],"clues":["Someone has pencilled “and dragons” in the margin"],"note":"Nobody read it before it went out"},{"id":"vague-contracts","name":"Vague policy documents","kind":"bad","investigation":"policy-wording","reasons":["chaos"],"clues":["“Terms and conditions: be nice”"]},{"id":"copied-from-a-different-policy","name":"Copied from a policy from 1962","kind":"bad","investigation":"policy-wording","reasons":["stuck-in-the-past"],"clues":["Page four covers the horse"]},{"id":"still-writes-policies-by-quill","name":"Still drafts policies by quill","kind":"bad","investigation":"policy-wording","reasons":["stuck-in-the-past"],"clues":["There is an ink blot, and a feather"]},{"id":"watertight-waivers","name":"Watertight waivers","kind":"good","investigation":"policy-wording","reasons":["grown-ups-in-charge","playing-it-safe"],"clues":["The footnotes are longer than the form"]},{"id":"every-word-is-defined","name":"Every word is defined","kind":"good","investigation":"policy-wording","reasons":["playing-it-safe","grown-ups-in-charge"],"clues":["The glossary defines “the”"],"note":"They paid a proper lawyer to do it"},{"id":"contracts-a-child-could-read","name":"A child could read the policy","kind":"good","investigation":"policy-wording","reasons":["easy-to-get-on-with"],"clues":["The policy document has been coloured in"]},{"id":"very-polite-policy-documents","name":"Very polite policy documents","kind":"good","investigation":"policy-wording","reasons":["easy-to-get-on-with"],"clues":["Clause 1: “Hello!”"]},{"id":"liability-heavy","name":"Liability-heavy","kind":"bad","investigation":"reserving","reasons":["lawsuit-magnet"],"clues":["“Our customers’ lawyers are lovely, we see them all the time”"]},{"id":"old-claims-keep-reopening","name":"Old claims keep reopening","kind":"bad","investigation":"reserving","reasons":["lawsuit-magnet"],"clues":["“All sorted now”, stamped three times"]},{"id":"claims-take-years-to-settle","name":"Claims take years to settle","kind":"bad","investigation":"reserving","reasons":["lawsuit-magnet"],"clues":["A contact for the claim has since retired"]},{"id":"slow-to-report-problems","name":"Slow to report problems","kind":"bad","investigation":"reserving","reasons":["something-to-hide"],"clues":["The form is dated eight months ago"]},{"id":"forgot-an-old-claim","name":"“Forgot” an old claim","kind":"bad","investigation":"reserving","reasons":["something-to-hide"],"clues":["“Previous claims: none (see over)”"]},{"id":"settles-early-and-fairly","name":"Settles early and fairly","kind":"good","investigation":"reserving","reasons":["open-and-honest","grown-ups-in-charge"],"clues":["A thank-you card from someone who claimed"],"note":"They can afford to pay up promptly"},{"id":"reports-problems-the-same-day","name":"Reports problems the same day","kind":"good","investigation":"reserving","reasons":["open-and-honest"],"clues":["The form mentions something that happened this morning"]},{"id":"nothing-left-over-from-last-year","name":"No claims left from last year","kind":"good","investigation":"reserving","reasons":["grown-ups-in-charge"],"clues":["“Pending claims: see blank page”"]},{"id":"has-a-rainy-day-fund","name":"Has a rainy-day fund","kind":"good","investigation":"reserving","reasons":["grown-ups-in-charge"],"clues":["The savings account is called “Umbrella”"]},{"id":"rising-repair-costs","name":"Rising repair costs","kind":"bad","investigation":"portfolio-manager","reasons":["fragile-supplies","new-and-unproven"],"clues":["A headline about expensive parts"],"note":"Nobody stocks parts for it yet"},{"id":"supply-delays","name":"Supply delays","kind":"bad","investigation":"portfolio-manager","reasons":["fragile-supplies"],"clues":["A headline about ships queuing at the port"]},{"id":"skills-shortage","name":"Skills shortage","kind":"bad","investigation":"portfolio-manager","reasons":["new-and-unproven"],"clues":["A headline about empty training colleges"]},{"id":"tougher-safety-laws","name":"Tougher safety laws","kind":"good","investigation":"portfolio-manager","reasons":["playing-it-safe"],"clues":["A headline about a very keen new inspector"]},{"id":"the-regulators-favourite","name":"The regulator’s favourite","kind":"good","investigation":"portfolio-manager","reasons":["playing-it-safe","tried-and-tested"],"clues":["A headline: “Local firm wins compliance award again”"],"note":"Nothing new for the regulator to worry about"},{"id":"thousands-just-like-it-all-fine","name":"Thousands like it, all fine","kind":"good","investigation":"portfolio-manager","reasons":["tried-and-tested"],"clues":["The photo could be of anywhere"]},{"id":"repairs-use-easy-to-find-materials","name":"Cheap, easy-to-find parts","kind":"good","investigation":"portfolio-manager","reasons":["tried-and-tested"],"clues":["The repair receipt is for $4"]},{"id":"a-run-of-mild-weather","name":"The calmest year on record","kind":"good","investigation":"portfolio-manager","reasons":["quiet-life"],"clues":["A headline: “Forecasters bored”"]},{"id":"sleepiest-industry-around","name":"Sleepiest industry around","kind":"good","investigation":"portfolio-manager","reasons":["quiet-life"],"clues":["A headline: “Nothing happens, again”"]},{"id":"untrained-operators","name":"Untrained operators","kind":"bad","investigation":"site-visit","reasons":["chaos","new-and-unproven"],"clues":["“So easy, no training needed”"]},{"id":"exhausted-staff","name":"Exhausted staff","kind":"bad","investigation":"site-visit","reasons":["chaos","no-money"],"clues":["The form was submitted at 3:47 am"]},{"id":"growing-too-fast","name":"Growing too fast","kind":"bad","investigation":"site-visit","reasons":["chaos","new-and-unproven"],"clues":["“Please ignore the desks in the car park”"]},{"id":"staff-share-one-pair-of-gloves","name":"Staff share one pair of gloves","kind":"bad","investigation":"site-visit","reasons":["no-money"],"clues":["In the team photo, everyone has one warm hand"]},{"id":"safety-officer-nobody-can-escape","name":"Implacable safety officer","kind":"good","investigation":"site-visit","reasons":["playing-it-safe"],"clues":["Everyone in the photo is wearing a helmet, including the dog"]},{"id":"handrails-on-flat-ground","name":"Handrails on flat ground","kind":"good","investigation":"site-visit","reasons":["playing-it-safe"],"clues":["The floor plan is mostly handrail"]},{"id":"office-dog","name":"Office dog","kind":"good","investigation":"site-visit","reasons":["happy-team"],"clues":["There is a paw print on page three"]},{"id":"staff-have-been-there-for-decades","name":"Staff stay for decades","kind":"good","investigation":"site-visit","reasons":["happy-team","tried-and-tested"],"clues":["The team photo is black and white, and nobody has left"]},{"id":"everyone-has-done-this-job-a-thousand-times","name":"Done this job a thousand times","kind":"good","investigation":"site-visit","reasons":["tried-and-tested"],"clues":["In the photo, someone is working with their eyes shut"]},{"id":"untested-technology","name":"Untested technology","kind":"bad","investigation":"risk-engineer","reasons":["new-and-unproven","no-money"],"clues":["“The first of its kind!”"],"note":"They couldn’t afford the testing"},{"id":"no-manual-yet","name":"No manual yet","kind":"bad","investigation":"risk-engineer","reasons":["new-and-unproven"],"clues":["“Instructions: coming soon”"]},{"id":"homemade-parts","name":"Homemade parts","kind":"bad","investigation":"risk-engineer","reasons":["no-money","fragile-supplies"],"clues":["The photo shows a lot of tape"]},{"id":"dodgy-upkeep","name":"Dodgy upkeep","kind":"bad","investigation":"risk-engineer","reasons":["no-money"],"clues":["“The founder’s brother handles all servicing”"]},{"id":"still-waiting-on-half-the-parts","name":"Still waiting on half the parts","kind":"bad","investigation":"risk-engineer","reasons":["fragile-supplies"],"clues":["The photo is mostly gaps, each labelled “soon”"]},{"id":"tests-everything-twice","name":"Tests everything twice","kind":"good","investigation":"risk-engineer","reasons":["careful-engineers","new-and-unproven"],"clues":["A 94-page test report is attached, and so is another"],"note":"It’s new, so the careful ones test it hard"},{"id":"a-spare-part-for-every-spare-part","name":"Spare parts for spare parts","kind":"good","investigation":"risk-engineer","reasons":["careful-engineers","fragile-supplies"],"clues":["The stockroom has its own stockroom"],"note":"They’ve been let down by suppliers before"},{"id":"twice-as-strong-as-it-needs-to-be","name":"Twice as strong as needed","kind":"good","investigation":"risk-engineer","reasons":["careful-engineers"],"clues":["The form is laminated, and so is the envelope"]},{"id":"declined-by-previous-insurer","name":"Declined by previous insurer","kind":"bad","investigation":"broker","reasons":["something-to-hide"],"clues":["“Seeking a fresh partnership with a new insurer!”"]},{"id":"leaves-questions-blank","name":"Leaves questions blank","kind":"bad","investigation":"broker","reasons":["something-to-hide"],"clues":["“See attached”, with nothing attached"]},{"id":"in-a-hurry-to-sign","name":"In a hurry to sign","kind":"bad","investigation":"broker","reasons":["something-to-hide"],"clues":["“Could we wrap this up by Friday?”"]},{"id":"founder-plays-golf-with-your-boss","name":"Plays golf with your boss","kind":"bad","investigation":"broker","reasons":["easy-to-get-on-with","something-to-hide"],"clues":["There is a golf ball in the envelope"],"note":"Either charming, or up to something"},{"id":"comes-clean-when-asked","name":"Comes clean when asked","kind":"good","investigation":"broker","reasons":["open-and-honest"],"clues":["“Happy to explain the goat incident”"]},{"id":"owns-up-to-being-undercharged","name":"Owns up to being undercharged","kind":"good","investigation":"broker","reasons":["open-and-honest"],"clues":["“We really think this should cost more”"]},{"id":"same-broker-for-twenty-years","name":"Same broker for twenty years","kind":"good","investigation":"broker","reasons":["easy-to-get-on-with","happy-team"],"clues":["The broker’s summary mentions their grandchildren"],"note":"People stick around here, brokers included"},{"id":"sends-the-broker-a-birthday-card","name":"Sends the broker birthday cards","kind":"good","investigation":"broker","reasons":["easy-to-get-on-with","happy-team"],"clues":["The envelope still has confetti in it"]},{"id":"losing-money","name":"Losing money","kind":"bad","investigation":"online","reasons":["no-money","something-to-hide"],"clues":["The form is printed on the back of an unpaid bill"],"note":"They would rather you didn’t see the accounts"},{"id":"selling-the-office-furniture","name":"Selling the office furniture","kind":"bad","investigation":"online","reasons":["no-money"],"clues":["“Forty chairs, slightly warm, collection only”"]},{"id":"fibbing-about-size","name":"Fibbing about size","kind":"bad","investigation":"online","reasons":["something-to-hide"],"clues":["Form says 12 staff, photo shows 40"]},{"id":"livestreams-its-own-accidents","name":"Livestreams its own accidents","kind":"bad","investigation":"online","reasons":["thrill-seekers"],"clues":["“Don’t forget to like and subscribe”, says a man in a sling"]},{"id":"daredevil-boss","name":"Daredevil boss","kind":"bad","investigation":"online","reasons":["thrill-seekers"],"clues":["The founder’s photo was taken mid-air"]},{"id":"dull-sensible-customers","name":"Dull, sensible customers","kind":"good","investigation":"online","reasons":["quiet-life"],"clues":["“Our wildest customer once returned a library book late”"]},{"id":"nothing-worth-stealing","name":"Nothing worth stealing","kind":"good","investigation":"online","reasons":["quiet-life"],"clues":["The last burglars left a note saying sorry"]},{"id":"ex-staff-leave-rave-reviews","name":"Ex-staff leave rave reviews","kind":"good","investigation":"online","reasons":["happy-team"],"clues":["“I retired in 2009 and I still pop in”"]},{"id":"staff-choir-has-an-album-out","name":"Staff choir has an album out","kind":"good","investigation":"online","reasons":["happy-team"],"clues":["The envelope hums slightly"]}],"nastyPairs":[{"traits":["the-same-accident-keeps-happening","cuts-corners-on-safety"],"why":"They know the cause and leave it"},{"traits":["liability-heavy","on-the-hook-for-others-mistakes"],"why":"They pay for everyone’s lawsuits"},{"traits":["everything-in-one-place","always-in-the-wrong-place"],"why":"One bad day takes the lot"},{"traits":["slow-to-report-problems","old-claims-keep-reopening"],"why":"The past is never finished"},{"traits":["disputes-everything","terrible-records"],"why":"Every argument starts from nothing"},{"traits":["growing-too-fast","losing-money"],"why":"Corners get cut to keep up"},{"traits":["rising-repair-costs","supply-delays"],"why":"Repairs cost more and take longer"},{"traits":["untested-technology","homemade-parts"],"why":"Nobody knows how it fails, including them"},{"traits":["untrained-operators","exhausted-staff"],"why":"Mistakes that nobody catches"},{"traits":["declined-by-previous-insurer","leaves-questions-blank"],"why":"They know why they were declined, and won’t say"},{"traits":["rising-repair-costs","damage-heavy"],"why":"More of the cost is repairs"},{"traits":["skills-shortage","untrained-operators"],"why":"They can’t hire anyone better"},{"traits":["dodgy-upkeep","the-same-accident-keeps-happening"],"why":"The cause was never fixed"},{"traits":["untested-technology","untrained-operators"],"why":"New kit, and nobody knows how to use it"}],"clashes":[{"reasons":["chaos","grown-ups-in-charge"],"why":"Nobody is in charge, or somebody is"},{"reasons":["chaos","careful-engineers"],"why":"Careful people wouldn’t put up with it"},{"reasons":["no-money","grown-ups-in-charge"],"why":"Nearly broke, or well funded"},{"reasons":["thrill-seekers","playing-it-safe"],"why":"They love danger, or they love a rule"},{"reasons":["something-to-hide","open-and-honest"],"why":"They hide things, or tell you everything"},{"reasons":["new-and-unproven","tried-and-tested"],"why":"Never done before, or done a thousand times"},{"reasons":["new-and-unproven","stuck-in-the-past"],"why":"Brand new, or always done this way"},{"reasons":["lawsuit-magnet","easy-to-get-on-with"],"why":"Every row ends in court, or in a handshake"}],"products":[{"id":"cars","name":"Cars","level":0,"baseCost":15000000,"pitch":"A driving school with three cars. Barely a scratch, they say!"},{"id":"homes","name":"Holiday homes","level":0,"baseCost":12000000,"pitch":"A few cosy cottages to let. The roofs are mostly on."},{"id":"farms","name":"Farms","level":0,"baseCost":7000000,"pitch":"Salt-of-the-earth farmers. The earth is mostly fine."},{"id":"planes","name":"Planes","level":0,"baseCost":20000000,"pitch":"A small airline with big dreams and matching uniforms."},{"id":"festivals","name":"Music festivals","level":0,"baseCost":5000000,"pitch":"Three days, forty bands, one field. What a vibe!"},{"id":"warehouses","name":"Warehouses","level":0,"baseCost":9000000,"pitch":"A very big shed firm. Mostly boxes. Some forklifts."},{"id":"electric-cars","name":"Electric cars","level":1,"baseCost":20000000,"pitch":"A taxi firm gone electric. Silent, smooth and hardly ever on fire."},{"id":"vertical-farms","name":"Vertical farms","level":1,"baseCost":8000000,"pitch":"Forty floors of lettuce. The top ones are very fresh."},{"id":"drones","name":"Drones","level":1,"baseCost":5000000,"pitch":"A firm delivering pizza by air. The pizza loves it."},{"id":"cyber","name":"Cyber","level":1,"baseCost":11000000,"pitch":"Their password is very long. They wrote it on the door."},{"id":"data-centres","name":"Data centres","level":1,"baseCost":15000000,"pitch":"All the cat videos, safe in one large humming box."},{"id":"jet-packs","name":"Jet packs","level":2,"baseCost":8000000,"pitch":"A little hire shop by the beach. Helmets are extra."},{"id":"automated-farms","name":"Automated farms","level":2,"baseCost":5000000,"pitch":"The tractors drive themselves. Usually on the farm."},{"id":"supersonic-jets","name":"Supersonic jets","level":2,"baseCost":20000000,"pitch":"An airline so fast the complaints arrive later."},{"id":"ai-director","name":"D&O for AI directors","level":2,"baseCost":11000000,"pitch":"The new director has read everything. Everything."},{"id":"printed-skyscrapers","name":"3D-printed skyscrapers","level":2,"baseCost":15000000,"pitch":"Just press print. Then don’t unplug it for a month."},{"id":"moon-homes","name":"Moon homes","level":3,"baseCost":8000000,"pitch":"A small landlord on the Moon. Lovely views, no draughts, please no draughts."},{"id":"moon-farms","name":"Moon farms","level":3,"baseCost":5000000,"pitch":"Cheese jokes strictly forbidden on site."},{"id":"spaceships","name":"Spaceships","level":3,"baseCost":20000000,"pitch":"A space line with room for the whole family, and their oxygen."},{"id":"ai-president","name":"AI president","level":3,"baseCost":11000000,"pitch":"The government office promises it has a very good off switch."},{"id":"space-elevator","name":"Space elevator","level":3,"baseCost":15000000,"pitch":"One lift, very tall. Please don’t press all the buttons."},{"id":"home-teleporters","name":"Home teleporters","level":4,"baseCost":8000000,"pitch":"A two-person repair shop. They used to be a three-person repair shop."},{"id":"weather-control","name":"Weather control","level":4,"baseCost":11000000,"pitch":"A farm co-op. Sunny all week, or your money back."},{"id":"teleporter","name":"Teleporter to Alpha Centauri","level":4,"baseCost":20000000,"pitch":"You arrive almost exactly as you left."},{"id":"uploaded-minds","name":"Uploaded minds","level":4,"baseCost":5000000,"pitch":"Sound advice from a very sound server."},{"id":"underwater-cities","name":"Underwater cities","level":4,"baseCost":15000000,"pitch":"The builders say it only leaks on the inside."},{"id":"private-planets","name":"Private planets","level":5,"baseCost":11000000,"pitch":"A family-run estate agent for planets. This one needs a new moon."},{"id":"dinosaur-farms","name":"Dinosaur farms","level":5,"baseCost":5000000,"pitch":"Free-range, grass-fed and very hard to fence."},{"id":"warp-couriers","name":"Warp-speed couriers","level":5,"baseCost":8000000,"pitch":"Your parcel is there already. Please sign for it."},{"id":"garbloxians","name":"Liability for the Garbloxians","level":5,"baseCost":15000000,"pitch":"Lovely folk. Nine of them are the lawyer."},{"id":"dyson-spheres","name":"Dyson spheres","level":5,"baseCost":20000000,"pitch":"Just a light wrapper round the sun."},{"id":"head-timeshare","name":"Timeshare in someone else’s head","level":6,"baseCost":8000000,"pitch":"A small holiday firm. Two weeks a year, and the host barely notices."},{"id":"pocket-universes","name":"Pocket universe farms","level":6,"baseCost":20000000,"pitch":"Endless fields in one small jar. Keep away from keys."},{"id":"time-machines","name":"Time machines","level":6,"baseCost":15000000,"pitch":"Your first claim arrived last Tuesday."},{"id":"time-law-firm","name":"Time-travelling law firm","level":6,"baseCost":5000000,"pitch":"They’ve already won the case. Or will have."},{"id":"wormhole-road","name":"Wormhole toll road","level":6,"baseCost":11000000,"pitch":"Arrive before you set off. Toll payable both times."},{"id":"the-universe","name":"The universe","level":7,"baseCost":15000000,"pitch":"All of it. One policy. Sign here."},{"id":"omega-ai","name":"The Omega AI","level":7,"baseCost":9000000,"pitch":"It says you will quote too low."}]};
 
@@ -1705,7 +1741,82 @@ return { PICTURES, CASES, PHONES };
 })();
 
 const { PRESENTS, PAW, FRONT_PAGE, PRESENT_ORDER, picture } = (() => {
+const { CEO_PHOTO, STATUE } = (() => {
+// The giant statue of you: the framed print on the desk, 160 by 182, and the photo the CEO sends to phones, 320 by 142.
+// Both are lit from the upper left, like everything on the desk.
+
+// Gradients: a list of [where, colour, opacity], then the direction.
+const lin=(id,st,v='0 0 0 1')=>{const [a,b,c,d]=v.split(' ');return `<linearGradient id="${id}" x1="${a}" y1="${b}" x2="${c}" y2="${d}">${st.map(([o,c,p=1])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${p}"/>`).join('')}</linearGradient>`};
+// Soft edges, for shadows and shine.
+const blur=(id,s)=>`<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
+// Rounds any flat shape as if carved, lit from the upper left, with a little stone grain.
+const carve=(id,round,high,grain)=>`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${round}" result="a"/><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${grain} 0 0 0 0" result="g"/><feComposite in="a" in2="g" operator="arithmetic" k2="1" k3="1" result="b"/><feDiffuseLighting in="b" surfaceScale="${high}" diffuseConstant="1.25" lighting-color="#fff6e6" result="d"><feDistantLight azimuth="222" elevation="50"/></feDiffuseLighting><feComponentTransfer in="d" result="e"><feFuncR type="linear" slope=".62" intercept=".4"/><feFuncG type="linear" slope=".66" intercept=".35"/><feFuncB type="linear" slope=".58" intercept=".44"/></feComponentTransfer><feBlend in="SourceGraphic" in2="e" mode="multiply" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in"/></filter>`;
+// The same scattered clouds and leaves every time.
+let seed=11; const r=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*seed/2147483647};
+const cloud=(x,y,w,n=9)=>{const p=Array.from({length:n},(_,k)=>{const t=k/(n-1),h=Math.sin(t*Math.PI);return[x+t*w,y-h*w*.1*r(.4,1.3),w*(.05+.1*h*r(.7,1.2))]});const c=(f,dx,dy,g)=>`<g fill="${f}">${p.map(([a,b,q])=>`<circle cx="${(a+dx*q).toFixed(1)}" cy="${(b+dy*q).toFixed(1)}" r="${(q*g).toFixed(1)}"/>`).join('')}</g>`;return `<g filter="url(#statue-u5)">${c('#a9c3dc',0,0,1)}${c('#e9eef2',-.1,-.2,.85)}${c('#fffdf4',-.25,-.4,.55)}</g>`};
+const tree=(x,y,s)=>{const p=Array.from({length:9},()=>[x+r(-.7,.7)*s,y-r(.1,1)*s,s*r(.25,.45)]);return ['#2c5a3c','#4b8a4a','#93bf5c'].map((f,k)=>`<g fill="${f}">${p.map(([a,b,q])=>`<circle cx="${(a-k*.22*q).toFixed(1)}" cy="${(b-k*.26*q).toFixed(1)}" r="${(q*[1,.76,.36][k]).toFixed(1)}"/>`).join('')}</g>`).join('')};
+// Someone in the crowd.
+const who=(x,y,s,top,skin,hair,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="4" cy="4.3" rx="6" ry="1.1" fill="#4a3550" opacity=".45"/><path d="M-1.4 0-1.6 4M1.3 0 1.6 4" stroke="#2f2a48" stroke-width="1.7" stroke-linecap="round"/>${extra}<path d="M-2.6-3.6q.2-1.9 2.6-1.9t2.6 1.9l-.3 4.6h-4.6z" fill="${top}"/><path d="M.9-5.4q1.6.3 1.7 1.8l-.3 4.6H.9z" fill="#1b1233" opacity=".28"/><circle cy="-7.3" r="1.950" fill="${skin}"/><path d="M-2-7.2q-.2-2.4 2-2.4t2 2.4q-.8-1.1-2-1.1t-2 1.1z" fill="${hair}"/></g>`;
+// The statue: legs, arms, jacket, head, then the calculator and the bird.
+const S='#d9d3dc',D='#b9b1c2';
+const statue=`<g>
+<g filter="url(#statue-uc)"><path d="M69 66Q67 77 66.5 88Q71 91 79 89.5Q80 78 81 67z" fill="${S}"/><path d="M80.5 66Q82 78 82.5 89.5Q88 91 94 88.5Q93 77 92.5 65z" fill="${D}"/><path d="M63.5 91q0-4 6-4.5 6 0 9.8 3v2H63.5zM82 92.5q0-4 5-5.5 7 0 9 4v1.5z" fill="${S}"/></g>
+<path d="M73 70Q71 78 71.5 87M87 70Q88.5 78 88 87" stroke="#5f5674" stroke-width=".7" fill="none" opacity=".6"/>
+<g filter="url(#statue-uc)"><path d="M66.5 46.5Q60 51 57.5 60Q56 66 60.5 69.5Q64 72 68 69L70 65Q66 65 64.5 63Q68 57 70 51z" fill="${S}"/><path d="M90 45.5Q96 40 98.5 29.5L104 31Q102.5 44 94.5 53z" fill="${D}"/></g>
+<g filter="url(#statue-uc)"><path d="M65.5 47Q72 43.5 80 43T94.5 46.5Q95.5 58 94.5 71.5Q86 73.5 81 70Q74 74 65 71.5Q64 58 65.5 47z" fill="${S}"/></g>
+<path d="M76 43.5 80.3 51 85 43.5z" fill="#efebee"/><path d="M79 47.5h3l1.7 12.5-3 4.2-3.2-4.2z" fill="#968ca6"/><path d="M75.5 43.5 72 50l3 1.5-1.5 2L80.5 69M85.5 43.5 89 50l-3 1.5 1.5 2L81 69.5" fill="none" stroke="#5f5674" stroke-width=".9" stroke-linejoin="round"/><path d="M75.3 43.5 71.3 50l3 1.5" fill="none" stroke="#fff" stroke-width=".5" opacity=".8"/><path d="M88 55.5h4.5M68 62.5h5M88 62.5h5" stroke="#5f5674" stroke-width=".7"/><circle cx="80.7" cy="67.5" r=".7" fill="#5f5674"/>
+<path d="M76 40h8v5q-4 2.5-8 0z" fill="#9a90aa"/>
+<g filter="url(#statue-uh)"><path d="M70.5 29Q70.5 19 79.5 19T88.5 29Q89 36 85.5 40Q82.5 43.5 79.5 43.5T73.5 40Q70 36 70.5 29z" fill="#e6e1e6"/></g><g filter="url(#statue-uh)"><path d="M69.5 31Q67 19 75 17.5Q81 14 87 18Q92 22 89.5 31.5Q88.5 26 84.5 24Q78 26.5 73 24Q70.5 26.5 69.5 31z" fill="#b3a9ba"/></g><path d="M73 22Q77 18.5 85 19.5M75 20Q80 17.5 86 20.5" stroke="#6f6582" stroke-width=".5" fill="none" opacity=".7"/>
+<g fill="none" stroke="#4c4460" stroke-width="1"><circle cx="75.8" cy="31" r="3.1" fill="#8e859c" fill-opacity=".45"/><circle cx="83.7" cy="31" r="3.1" fill="#8e859c" fill-opacity=".45"/><path d="M78.9 30.6q.9-.6 1.7 0M72.7 30.5l-2-.6M86.8 30.5l2-.6"/></g><path d="M79.7 32v3.3q-1.2.9-1.7.3" stroke="#7d7390" stroke-width=".8" fill="none"/><path d="M76.5 38.5q3.3 1.8 6.5-.3" stroke="#4c4460" stroke-width=".9" fill="none" stroke-linecap="round"/>
+<g filter="url(#statue-uh)"><path d="M96 12.5q0-1.5 1.5-1.5h12q1.5 0 1.5 1.5V29q0 1.5-1.5 1.5h-12Q96 30.5 96 29z" fill="#dcd6e0"/><path d="M96 25.5q-2 .5-1.5 3 .5 3.5 5 4 4 0 5-2.5l-1-2.5h-5z" fill="${S}"/></g><path d="M98.2 13.3h10.6v4H98.2z" fill="#5d546f"/><path d="M98.2 13.3h10.6" stroke="#2f2a48" stroke-width=".7"/><g fill="#6f6582">${[0,1,2].flatMap(j=>[0,1,2].map(i=>`<rect x="${98.5+i*3.7}" y="${19+j*2.7}" width="2.7" height="1.7" rx=".4"/>`)).join('')}</g>
+<path d="M75 17.2q-.8-4 3-4.6.6-2.2 2.7-1.9 1.5.2 1.7 1.5l1.9.7-1.9.5q-.6 3.5-4.2 3.9l-5.7 1.9q.6-1.6 2.5-2z" fill="#4a4358"/><path d="M76 15.5q2-2 4.2-1.3" stroke="#8b83a0" stroke-width=".8" fill="none"/><circle cx="80.9" cy="12.3" r=".35" fill="#fff"/></g>`;
+// What it stands on.
+const plinth=`<g filter="url(#statue-up)"><path d="M42 122.5h76v7H42z" fill="#b5abb9"/><path d="M48.5 115h63v8h-63z" fill="#cbc3cc"/><path d="M59.5 97h41l3 18.5H56.5z" fill="#d6cfd6"/><path d="M55 91.5h50v6.5H55z" fill="#e3dde2"/></g><path d="M88 98h12.5l3 17H89.5zM98 123h13.5M105 123h13v6.5h-13z" fill="#4c4460" opacity=".28"/><path d="M56 98.7h48" stroke="#4c4460" stroke-width="1.8" opacity=".4" filter="url(#statue-u5)"/><path d="M66 101h22q1 0 1 1v7q0 1-1 1H66q-1 0-1-1v-7q0-1 1-1z" fill="url(#statue-uq)" stroke="#a8761c" stroke-width=".4"/><path d="M68 103.7h18M70 106h14M72 108h10" stroke="#7a4a06" stroke-width=".7"/>`;
+// Paving that runs into the distance.
+const pave=()=>{let s='';for(let k=0;k<26;k++){const x=-140+k*17;s+=`M${(80+(x-80)*.53125).toFixed(1)} 118L${x} 148`}for(const y of [120,123,127,132.5,140])s+=`M10 ${y}h140`;return s};
+// Everything behind the glass.
+const photo=`<path d="M10 10h140v138H10z" fill="url(#statue-us)"/><circle cx="26" cy="20" r="34" fill="#fff3c8" opacity=".55" filter="url(#statue-u9)"/>${cloud(8,50,46)}${cloud(108,72,48)}${cloud(116,34,24,7)}${cloud(28,84,34,7)}
+<path d="M10 104l7-3 5 1v-9h7v-5h6v13h5v-8h8v15l64 1v-14h7v-6h6v17h6v-9h7v5h6v24H10z" fill="#9db4cb"/><path d="M10 110q35-7 70-3t70-3v20H10z" fill="#86a88c"/>
+${tree(15,118,12)}${tree(33,118,8)}${tree(127,118,8)}${tree(144,118,13)}
+<path d="M10 117h140v31H10z" fill="url(#statue-uf)"/><path d="${pave()}" stroke="#8f7a68" stroke-width=".45" opacity=".6" fill="none"/>
+<path d="M60 128h60l30 9v8q-34-3-60-12z" fill="#54406a" opacity=".42" filter="url(#statue-u1)"/><path d="M40 129.5h80" stroke="#3a2a48" stroke-width="2.5" opacity=".5" filter="url(#statue-u1)"/>
+${plinth}<ellipse cx="82" cy="91.5" rx="19" ry="1.5" fill="#3a2a48" opacity=".45" filter="url(#statue-u5)"/>${statue}
+${who(24,133,.95,'#e4572e','#f0c9a0','#5b3420')}${who(31.5,134,.95,'#2d6f9e','#8a5632','#21151a')}${who(48,137,1.1,'#f2b830','#f0c9a0','#7a3a1a','<path d="M2.2-4.5 5.5-9" stroke="#f0c9a0" stroke-width="1.2" stroke-linecap="round"/><path d="M4.7-12h2.6v3.7H4.7z" fill="#21151a"/><path d="M5.1-11.6h1.8v2.5H5.1z" fill="#9fe0f0"/>')}${who(63,136,1.050,'#7b4a9c','#5b3420','#21151a')}${who(69.5,137,1.050,'#e4572e','#c98d4f','#3a2010')}${who(99,138,1.1,'#1f7a58','#f0c9a0','#c98a3a','<path d="M-2-4.5l-2.8-5.5M2-4.5l2.8-5.5" stroke="#f0c9a0" stroke-width="1.2" stroke-linecap="round"/>')}${who(114,136,1.050,'#d9628c','#8a5632','#21151a')}${who(120.5,137,1.050,'#f7f1e2','#f0c9a0','#8a3a20')}${who(138,133,.95,'#2d6f9e','#c98d4f','#5b3420')}
+<path d="M10 10h140v138H10z" fill="url(#statue-uv)"/>`;
+// The shading, used by both pictures.
+const defs=`<defs>${lin('statue-us',[[0,'#3f86bd'],[.45,'#8cc4e0'],[.78,'#f6e3c4']])}${lin('statue-uf',[[0,'#e9d6ae'],[1,'#c2a47c']])}${lin('statue-ub',[[0,'#fff0a8'],[.4,'#f3c244'],[1,'#a86f12']])}${lin('statue-uq',[[0,'#f9d566'],[1,'#efc450']])}${lin('statue-uv',[[0,'#fff',.12],[.4,'#fff',0],[.7,'#2a1030',0],[1,'#2a1030',.3]],'0 0 1 1')}${lin('statue-ug',[[0,'#fff',.42],[1,'#fff',.05]],'0 0 1 1')}
+${lin('statue-w1',[[0,'#c98a52'],[.3,'#a5653a'],[1,'#6e3a1e']])}${lin('statue-w2',[[0,'#b8763f'],[.3,'#96582f'],[1,'#5f2f16']],'0 0 1 0')}${lin('statue-w3',[[0,'#8a4c28'],[.8,'#5a2c14'],[1,'#3a1a0c']],'0 0 1 0')}${lin('statue-w4',[[0,'#8f5029'],[1,'#4a2210']])}
+${blur('statue-u5',.45)}${blur('statue-u1',1.2)}${blur('statue-u9',9)}${carve('statue-uc',1.5,3.2,.05)}${carve('statue-uh',1.1,2.4,.04)}${carve('statue-up',.7,1.6,.07)}
+<filter id="statue-ug2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".025 .5" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .16 0 0 0 0 .06 0 0 0 0 .02 1.9 0 0 0 -.72"/></filter><filter id="statue-ug3" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .025" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .16 0 0 0 0 .06 0 0 0 0 .02 1.9 0 0 0 -.72"/></filter>
+<clipPath id="statue-uh1"><path d="M0 0h160l-10 10H10zM0 182h160l-10-34H10z"/></clipPath><clipPath id="statue-uv1"><path d="M0 0l10 10v138L0 182zM160 0l-10 10v138l10 34z"/></clipPath></defs>`;
+// The frame around it. The plaque's words are added in presents.js.
+const STATUE = `${defs}
+<path d="M0 0h160v182H0z" fill="#6e3a1e"/><path d="M0 0h160l-10 10H10z" fill="url(#statue-w1)"/><path d="M0 182h160l-10-34H10z" fill="url(#statue-w4)"/><path d="M0 0l10 10v138L0 182z" fill="url(#statue-w2)"/><path d="M160 0l-10 10v138l10 34z" fill="url(#statue-w3)"/>
+<g clip-path="url(#statue-uh1)"><path d="M0 0h160v182H0z" filter="url(#statue-ug2)"/></g><g clip-path="url(#statue-uv1)"><path d="M0 0h160v182H0z" filter="url(#statue-ug3)"/></g>
+<path d="M.7 181.3V.7h158.6" fill="none" stroke="#ffd9a0" stroke-width="1.3" opacity=".75"/><path d="M159.4.5v181H.5" fill="none" stroke="#2a1006" stroke-width="1.2" opacity=".7"/><path d="M4 4h152v174H4z" fill="none" stroke="#2a1006" stroke-width=".8" opacity=".4"/><path d="M4.8 4.8h150.5" stroke="#ffd9a0" stroke-width=".5" opacity=".6"/>
+<path d="M8.5 8.5h143v141h-143z" fill="url(#statue-ub)"/><svg x="10" y="10" style="overflow:hidden" width="140" height="138" viewBox="10 10 140 138">${photo}<path d="M10 10h140v4H10zM10 10h3v138h-3z" fill="#2a1006" opacity=".5" filter="url(#statue-u1)"/><path d="M10 10h52L22 148H10zM74 10h12L46 148H34z" fill="url(#statue-ug)" opacity=".38"/></svg>
+<rect x="12" y="155.6" width="136" height="17.5" rx="1.5" fill="#1d0a04" opacity=".35"/><rect x="12" y="155" width="136" height="17.5" rx="1.5" fill="url(#statue-uq)"/>`;
+// The CEO's photo. It's wider than the print, so there's room for the sea, a boat, a banner and more of the crowd.
+const waving=(skin)=>`<path d="M-2-4.5l-2.8-5.5M2-4.5l2.8-5.5" stroke="${skin}" stroke-width="1.2" stroke-linecap="round"/>`;
+const crowd=[[-68,137,'#2d6f9e','#f0c9a0','#5b3420'],[176,137,'#7b4a9c','#8a5632','#21151a'],[120,138,'#2d6f9e','#f0c9a0','#c98a3a'],[226,138,'#1f7a58','#c98d4f','#3a2010'],[36,138,'#f2b830','#8a5632','#21151a'],[62,138,'#7b4a9c','#5b3420','#21151a'],[-26,139,'#1f7a58','#c98d4f','#3a2010'],[69,139,'#f7f1e2','#c98d4f','#5b3420'],[97,139,'#1f7a58','#f0c9a0','#8a3a20',1],[206,140,'#f7f1e2','#f0c9a0','#5b3420'],[141,140,'#e4572e','#c98d4f','#3a2010'],[-40,141,'#d9628c','#8a5632','#21151a',1],[48,141,'#e4572e','#f0c9a0','#7a3a1a',1],[112,141,'#d9628c','#8a5632','#21151a'],[150,141,'#f2b830','#f0c9a0','#5b3420',1],[198,141,'#2d6f9e','#5b3420','#21151a'],[-8,142,'#e4572e','#f0c9a0','#c98a3a']];
+const widePave=()=>{let s='';for(let k=0;k<50;k++){const x=-345+k*17;s+=`M${(80+(x-80)*.53125).toFixed(1)} 118L${x} 150`}for(const y of [120,123,127,132.5,140])s+=`M-80 ${y}h320`;return s};
+const sail=(c)=>`<path d="M188 65v29h-14q10-12 14-29z" fill="#fffaf0"/><path d="M188 65v29h-5q5-14 5-29z" fill="#b9a6bd" opacity=".5"/><path d="M191 70v24h10q-3-14-10-24z" fill="${c}"/><path d="M196 80q4 7 5 14h-5z" fill="#7a1c0c" opacity=".35"/>`;
+const CEO_PHOTO = `${defs}<svg x="-80" y="8" style="overflow:hidden" width="320" height="142" viewBox="-80 8 320 142"><path d="M-80 8h320v142H-80z" fill="url(#statue-us)"/><circle cx="-50" cy="14" r="38" fill="#fff3c8" opacity=".6" filter="url(#statue-u9)"/>
+${cloud(-70,46,56)}${cloud(-4,64,38,7)}${cloud(112,52,52)}${cloud(186,32,44)}${cloud(22,28,26,7)}${cloud(204,74,36,7)}
+<path d="M-80 86h320v34H-80z" fill="#3583b0"/><path d="M-80 86h320v5H-80z" fill="#a9d6e2" opacity=".6"/><path d="M-80 108h320v12H-80z" fill="#5fb3c4" opacity=".6"/><path d="M-70 95h22M-20 101h26M22 94h18M128 99h24M150 93h14M206 104h28M-58 106h18M210 92h16M112 106h16" stroke="#e8f8f6" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+<path d="M176 105h24l-4 5h-15z" fill="#fff" opacity=".35" filter="url(#statue-u5)"/>${sail('#e4572e')}<path d="M174 97q14 2.5 29 0l-5 7.5h-19z" fill="#8a4c28"/><path d="M174 97q14 2.5 29 0l-.8 1.5q-14 2-27.3 0z" fill="#e0a468"/>
+${[[-70,117,12],[-54,117,8],[20,117,9],[33,117,6],[128,117,7],[141,117,11],[156,117,7],[218,117,8],[234,117,13]].map((t)=>tree(...t)).join('')}
+<path d="M-80 117h320v33H-80z" fill="url(#statue-uf)"/><path d="${widePave()}" stroke="#8f7a68" stroke-width=".45" opacity=".6" fill="none"/>
+<path d="M60 128h60l30 9v8q-34-3-60-12z" fill="#54406a" opacity=".42" filter="url(#statue-u1)"/><path d="M40 129.5h80" stroke="#3a2a48" stroke-width="2.5" opacity=".5" filter="url(#statue-u1)"/>
+${plinth}<ellipse cx="82" cy="91.5" rx="19" ry="1.5" fill="#3a2a48" opacity=".45" filter="url(#statue-u5)"/>${statue}
+<path d="M-60 71v66M26 71v66" stroke="#5a2c14" stroke-width="2.6" stroke-linecap="round"/><path d="M-60.6 71v66M25.4 71v66" stroke="#b8763f" stroke-width="1"/><path d="M-60 72q43 5 86 0v36q-43 5-86 0z" fill="url(#statue-uq)" stroke="#a8761c" stroke-width=".8"/><path d="M-52 73v35.5M-38 74.2v35.3M6 74.2v35.3M19 73v35.5" stroke="#a8761c" stroke-width="2" opacity=".16"/>${['World’s best','actuary!'].map((w,k)=>`<text x="-17" y="${88+k*14}" text-anchor="middle" font-size="10.6" fill="#2c2238">${w}</text>`).join('')}
+${who(-60,137,1.05,'#e4572e','#f0c9a0','#5b3420')}${who(26,137,1.05,'#2d6f9e','#c98d4f','#21151a')}${crowd.map(([x,y,top,skin,hair,up])=>who(x,y,1.05,top,skin,hair,up?waving(skin):'')).join('')}
+<path d="M-80 8h320v142H-80z" fill="url(#statue-uv)"/></svg>`;
+
+return { CEO_PHOTO, STATUE };
+})();
 // The presents that come with good results. They pile up on the desk, and each hides some of the last.
+
 
 const words3 = (x, y, size, gap, fill = '#2c2238') => ['World’s', 'best', 'actuary!'].map((w, k) => `<text x="${x}" y="${y + k * gap}" text-anchor="middle" font-size="${size}" fill="${fill}">${w}</text>`).join('');
 const line = (x, y, size, fill = '#2c2238') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${fill}">World’s best actuary!</text>`;
@@ -1714,27 +1825,14 @@ const you = (skin, hair, suit) => `<path d="M10 82c0-22 12-30 30-30s30 8 30 30z"
 // The tiger's right paw. It's drawn again in front of the old front page, to hold it up.
 const paw = '<g transform="translate(286 0)"><path d="M0 340q-22-128 60-130h80q82 2 60 130z" fill="#f08a2c"/><path d="M-2 340q-8-82 44-86h116q52 4 44 86z" fill="#fff1d6"/><path d="M52 268v52M100 264v58M148 268v52" stroke="#21151a" stroke-width="6"/></g>';
 
-// The giant statue of you. The desk has a framed print of the photo, and the CEO sends the photo itself to phones.
-const statue = `<path d="M44 122h72v7H44z" fill="#a9a5b8"/><path d="M50 114h60v8H50z" fill="#bcb8c8"/><path d="M60 95h40l3 19H57z" fill="#a9a5b8"/><path d="M86 95h14l3 19H88z" fill="#8b869c"/><path d="M56 88h48v8H56z" fill="#cfcbd9"/><path d="M68 100h20v8H68z" fill="#ffd75e"/>
-<path d="M69 66h10v23H67zM82 66h9l3 23H83z" fill="#a09bb0"/><path d="M64 45q16-7 31 0l-1 26H66z" fill="#c4c0d0"/><path d="M84 43q8 0 11 2l-1 26H84z" fill="#a09bb0"/><path d="M66 46 58 68l5 2 8-16z" fill="#b5b0c3"/><path d="M89 47l9-20 6 2-8 22z" fill="#b5b0c3"/><path d="M95 13h14v17H95z" fill="#d9d6e2" stroke="#77728a"/><path d="M97 15h10v4H97z" fill="#77728a"/><path d="M98 22h8M98 26h8" stroke="#77728a" stroke-width="2" stroke-dasharray="2 1"/>
-<path d="M77 43h6l2 5-4 16-4-4-2-12z" fill="#8b869c"/><ellipse cx="79" cy="32" rx="9" ry="11" fill="#cfcbd9"/><path d="M69 31q-1-13 11-13 11 1 9 13-3-6-10-6-7 0-10 6z" fill="#9691a6"/><g fill="none" stroke="#68637a" stroke-width="1.2"><circle cx="75.500" cy="33" r="3"/><circle cx="83" cy="33" r="3"/><path d="M76 39h6"/></g><path d="M74 17q0-5 5-4l3-2 1 2 2 1-2 1q-2 4-9 2z" fill="#5d5766"/>`;
-// The photo itself, as the CEO sends it to your phone. It's wider than the print on the desk, so more of the crowd fits.
-const person = (x, y, shirt, skin, extra = '') => `<g transform="translate(${x} ${y})"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="${shirt}"/><circle cy="-7" r="2" fill="${skin}"/>${extra}</g>`;
-const waving = '<path d="M-2-4l-3-6M2-4l3-6" stroke="#f0c9a0" stroke-width="1.2"/>';
-const crowd = [[-68, 138, '#2d6f9e', '#f0c9a0'], [-40, 141, '#d9648f', '#8a5632', waving], [-26, 139, '#17694c', '#c98d4f'], [-8, 142, '#e4572e', '#f0c9a0'], [36, 138, '#ffd75e', '#8a5632'], [48, 141, '#e4572e', '#f0c9a0', waving], [62, 138, '#7b4a9c', '#5b3420'], [69, 139, '#fffaea', '#c98d4f'], [97, 139, '#17694c', '#f0c9a0', waving], [112, 141, '#d9648f', '#8a5632'], [120, 138, '#2d6f9e', '#f0c9a0'], [141, 140, '#e4572e', '#c98d4f'], [150, 141, '#ffd75e', '#f0c9a0', waving], [176, 137, '#7b4a9c', '#8a5632'], [198, 141, '#2d6f9e', '#5b3420'], [206, 140, '#fffaea', '#f0c9a0'], [226, 138, '#17694c', '#c98d4f']];
-const tree = ([x, y, r, k]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${k ? '#5f9e58' : '#4f8a4c'}"/>`;
-const photo = ['A photo of a giant statue of you, with a crowd around it', '-80 8 320 142', `<path d="M-80 8h320v142H-80z" fill="#5fa9cf"/><path d="M-80 60h320v36H-80z" fill="#9fd3e6"/><path d="M-80 88h320v30H-80z" fill="#3f8fb8"/><path d="M-70 95h22M-20 101h26M30 94h18M128 99h24M168 94h16M196 104h28" stroke="#8cc6de" stroke-width="1.500" stroke-linecap="round"/>
-<path d="M-62 34q10-12 21-4 12-9 19 5zM8 26q8-9 16-3 9-6 14 4zM122 42q10-11 20-4 12-8 18 5zM190 27q9-10 18-3 11-8 17 4z" fill="#fff" opacity=".85"/><g><path d="M176 97h26l-5 7h-16z" fill="#8a5632"/><path d="M188 66v29h-13z" fill="#fffaea"/><path d="M191 71v24h9z" fill="#e4572e"/></g>
-${[[-76, 112, 7, 0], [-66, 113, 6, 1], [20, 112, 6, 0], [29, 113, 5, 1], [129, 113, 5, 1], [137, 112, 6, 0], [147, 113, 6, 1], [222, 113, 6, 0], [232, 112, 7, 1]].map(tree).join('')}<path d="M-80 117h320v33H-80z" fill="#d8c7a0"/><path d="M-80 129h320M-80 141h320M40 117l-24 33M120 117l24 33M-30 117l-44 33M190 117l44 33" stroke="#c2ae84"/>
-${statue}<path d="M-60 72v64M26 72v64" stroke="#6d3f24" stroke-width="2.500"/><path d="M-60 72q43 5 86 0v36q-43 5-86 0z" fill="#ffd75e" stroke="#b07a10"/>${['World’s best', 'actuary!'].map((w, k) => `<text x="-17" y="${88 + k * 14}" text-anchor="middle" font-size="11.500" fill="#2c2238">${w}</text>`).join('')}${person(-60, 137, '#e4572e', '#f0c9a0')}${person(26, 137, '#2d6f9e', '#c98d4f')}${crowd.map((p) => person(...p)).join('')}`];
+// The CEO sends this to phones. The desk has a framed print of it instead.
+const photo = ['A photo of a giant statue of you, with a crowd around it', '-80 8 320 142', CEO_PHOTO];
+
 // What each one is, the size of its drawing, and the drawing.
 const PRESENTS = {
   mug: ['A mug', '0 0 92 88', `<path d="M66 26c26-6 26 38-2 36" fill="none" stroke="#e8e0cc" stroke-width="9"/><path d="M4 12h66v56q0 14-14 14H18Q4 82 4 68z" fill="#fffaea"/><path d="M58 12h12v56q0 14-14 14h-6q8-4 8-14z" fill="#e2d8c0"/><ellipse cx="37" cy="12" rx="33" ry="7" fill="#e8e0cc"/><ellipse cx="37" cy="13" rx="28" ry="5" fill="#5b3420"/>${words3(35, 38, 11, 14)}`],
   stapler: ['A gold stapler', '0 0 216 118', `<path d="M6 108h204l4 9H2z" fill="#a9740f"/><path d="M10 100h196l4 8H6z" fill="#d79a1e"/><path d="M168 96h32l3 5h-38z" fill="#dfe2ea"/><path d="M177 98h14" stroke="#6d7282" stroke-width="2"/><path d="M12 101V82h30l6 19z" fill="#a9740f"/><g transform="rotate(-17 26 88)"><path d="M26 80h178v14H26z" fill="#8d92a0"/><path d="M26 80h178v5H26z" fill="#c9ccd6"/><path d="M110 87h84v7h-84z" fill="#eceef4"/><path d="M116 87v7M122 87v7M128 87v7M134 87v7M140 87v7M146 87v7M152 87v7M158 87v7M164 87v7M170 87v7M176 87v7M182 87v7M188 87v7" stroke="#8d92a0" stroke-width="1.5"/><path d="M194 78h12v20h-12z" fill="#6d7282"/><path d="M8 82V66q2-14 20-14h150q30 2 32 30z" fill="#ffcf4a"/><path d="M8 82v-6h201l1 6z" fill="#d79a1e"/><path d="M24 57h150" stroke="#fff3b8" stroke-width="3.500" stroke-linecap="round"/>${line(108, 72, 13.5)}</g><circle cx="26" cy="88" r="6" fill="#6b4a08"/><circle cx="26" cy="88" r="2.500" fill="#ffcf4a"/><path d="M-6 5v-7h12v7" transform="translate(120 95) rotate(-12)" fill="none" stroke="#e9ebf2" stroke-width="2"/><path d="M-6 5v-7h12v7" transform="translate(142 96) rotate(24)" fill="none" stroke="#e9ebf2" stroke-width="2"/>`],
-  statue: ['A photo of a giant statue of you', '0 0 160 182', `<path d="M0 0h160v182H0z" fill="#8a5632"/><path d="M4 4h152v174H4z" fill="#c98d4f"/><svg x="10" y="10" width="140" height="138" viewBox="10 10 140 138">
-    <path d="M10 10h140v138H10z" fill="#5fa9cf"/><path d="M10 70h140v50H10z" fill="#9fd3e6"/><path d="M14 40q8-9 16-3 9-6 14 4zM112 62q8-9 16-3 9-6 16 4z" fill="#fff" opacity=".8"/><circle cx="14" cy="110" r="6" fill="#4f8a4c"/><circle cx="23" cy="112" r="5" fill="#5f9e58"/><circle cx="31" cy="111" r="5" fill="#4f8a4c"/><circle cx="129" cy="111" r="5" fill="#5f9e58"/><circle cx="137" cy="110" r="6" fill="#4f8a4c"/><circle cx="146" cy="111" r="6" fill="#5f9e58"/><path d="M10 115h140v33H10z" fill="#d8c7a0"/><path d="M10 128h140M10 141h140M40 115l-22 33M120 115l22 33" stroke="#c2ae84"/>
-    ${statue}
-    <g transform="translate(24 134)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#e4572e"/><circle cy="-7" r="2" fill="#f0c9a0"/></g><g transform="translate(31 135)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#2d6f9e"/><circle cy="-7" r="2" fill="#8a5632"/></g><g transform="translate(47 137)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#ffd75e"/><circle cy="-7" r="2" fill="#f0c9a0"/><path d="M2-4l4-5" stroke="#f0c9a0" stroke-width="1.2"/><path d="M5-11h3v4h-3z" fill="#2c2238"/></g><g transform="translate(62 136)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#7b4a9c"/><circle cy="-7" r="2" fill="#5b3420"/></g><g transform="translate(68 137)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#e4572e"/><circle cy="-7" r="2" fill="#c98d4f"/></g><g transform="translate(98 137)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#17694c"/><circle cy="-7" r="2" fill="#f0c9a0"/><path d="M-2-4l-3-6M2-4l3-6" stroke="#f0c9a0" stroke-width="1.2"/></g><g transform="translate(113 136)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#d9648f"/><circle cy="-7" r="2" fill="#8a5632"/></g><g transform="translate(119 137)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#fffaea"/><circle cy="-7" r="2" fill="#f0c9a0"/></g><g transform="translate(136 134)"><path d="M-1.5 0v4M1.5 0v4" stroke="#2c2238" stroke-width="1.3"/><rect x="-2.4" y="-5" width="4.8" height="6" rx="1.6" fill="#2d6f9e"/><circle cy="-7" r="2" fill="#c98d4f"/></g></svg><path d="M12 155h136v17H12z" fill="#ffd75e"/>${line(80, 167, 10.4)}`],
+  statue: ['A photo of a giant statue of you', '0 0 160 182', `${STATUE}${line(80, 167, 9.8)}`],
   carkey: ['A car key', '0 0 128 156', `<g transform="translate(34 4) scale(.42) rotate(-7 0 322)"><g transform="translate(0 322)"><circle cx="0" cy="0" r="17" fill="none" stroke="#8d92a0" stroke-width="6"/><circle cx="0" cy="0" r="17" fill="none" stroke="#dfe2ea" stroke-width="3"/></g><path d="M-36 128V28l12-14 12 14v100z" fill="#c9ccd6"/><path d="M-36 128V28l12-14v114z" fill="#eceef4"/><path d="M-26 40h5v84h-5z" fill="#8d92a0"/><path d="M-12 36l-6 8 6 8v9l-7 8 7 8v9l-6 8 6 8" fill="none" stroke="#6d7282" stroke-width="3"/>
 <path d="M-34 116h68q14 0 14 14v132q0 46-48 46t-48-46V130q0-14 14-14z" fill="#1d1a24"/><path d="M-34 116h68q14 0 14 14v132q0 46-48 46t-48-46V130q0-14 14-14z" fill="none" stroke="#c9ccd6" stroke-width="4"/><circle cx="-24" cy="134" r="10" fill="#c9ccd6"/><circle cx="-24" cy="134" r="5" fill="#8d92a0"/>
 <rect x="-6" y="126" width="44" height="32" rx="8" fill="#3a3643"/><rect x="-36" y="164" width="74" height="30" rx="8" fill="#3a3643"/><rect x="-36" y="200" width="74" height="30" rx="8" fill="#3a3643"/><g transform="translate(16 140)"><rect x="-8" y="-1" width="16" height="12" rx="2" fill="#e9ebf2"/><path d="M-5-1v-5a5 5 0 0 1 10 0v5" fill="none" stroke="#e9ebf2" stroke-width="3"/></g><g transform="translate(1 177)"><rect x="-8" y="-1" width="16" height="12" rx="2" fill="#e9ebf2"/><path d="M-5-1v-5a5 5 0 0 1 10 0" fill="none" stroke="#e9ebf2" stroke-width="3"/></g><g transform="translate(1 216)" fill="none" stroke="#e9ebf2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-14 6h28v-6l-6-1-6-7h-10l-5 7-3 1zM7-9l7-6"/><circle cx="-7" cy="7" r="2.500" fill="#e9ebf2"/><circle cx="7" cy="7" r="2.500" fill="#e9ebf2"/></g>
@@ -1768,8 +1866,8 @@ const frontPicture = `<path d="M0 0h240v172H0z" fill="#f6f0df"/><g fill="#2c2238
     <svg x="10" y="88" width="78" height="76" viewBox="0 0 80 82" preserveAspectRatio="xMidYMid slice"><path d="M0 0h80v82H0z" fill="#c9bfa6"/>${you('#f0c9a0', '#5b3420', '#2c2238')}</svg>`;
 function picture(id) {
   const [says, box, art] = id === 'front' ? ['The front page of the newspaper', '0 0 240 172', frontPicture] : id === 'photo' ? photo : PRESENTS[id];
-  // The tiger on the desk has a clip path with the same name.
-  return `<svg class="gift ${id}" viewBox="${id === 'tiger' ? '0 -14 460 354' : box}" font-family="'DM Mono', Consolas, monospace" font-weight="500" role="img" aria-label="${says}: World’s best actuary!">${art.replaceAll('fur', 'fur-picture')}</svg>`;
+  // The tiger and statue on the desk use the same names for their clip paths and shading.
+  return `<svg class="gift ${id}" viewBox="${id === 'tiger' ? '0 -14 460 354' : box}" font-family="'DM Mono', Consolas, monospace" font-weight="500" role="img" aria-label="${says}: World’s best actuary!">${art.replaceAll('fur', 'fur-picture').replaceAll('statue-', 'statue-picture-')}</svg>`;
 }
 
 return { PRESENTS, PAW, FRONT_PAGE, PRESENT_ORDER, picture };
@@ -1857,8 +1955,8 @@ const future = (level) => (level === 0 ? 'Nothing happened. Forty years on, it i
 const pictureOf = (id) => {
   if (id === 'front') return picture('front');
   const [says, box, art] = PRESENTS[id];
-  // The desk's tiger has a clip path with the same name.
-  return `<svg viewBox="${box}" role="img" aria-label="${says}: World’s best actuary!">${art.replaceAll('fur', 'fur-end')}</svg>`;
+  // The tiger and statue on the desk use the same names for their clip paths and shading.
+  return `<svg viewBox="${box}" role="img" aria-label="${says}: World’s best actuary!">${art.replaceAll('fur', 'fur-end').replaceAll('statue-', 'statue-end-')}</svg>`;
 };
 
 // The share price after each round, over an umbrella for each policy: filled if it sold.
@@ -1872,6 +1970,25 @@ function graph(game, w, h, look) {
   const umbrella = ({ won }, k) => `<g transform="translate(${x(k + 1) - size / 2} ${h - size}) scale(${size / 48})" stroke="${won ? '#c23f1a' : '#a79f93'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M24 4v4M24 24v14q0 5-5 5t-5-5"/><path d="M4 26Q5 8 24 8t20 18q-3-4-6.700-4t-6.600 4q-3-4-6.700-4t-6.700 4q-3-4-6.600-4T4 26z"${won ? ' fill="#c23f1a"' : ' stroke-dasharray="4 5"'}/></g>`;
   return `<svg class="e-graph ${look}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Share price: from $${prices[0].toFixed(2)} to $${prices.at(-1).toFixed(2)}"><polygon points="${x(0)},${floor} ${points} ${x(turns)},${floor}" fill="${colour}" opacity=".16"/><path d="M${x(0)} ${y(prices[0])}H${x(turns)}" stroke="#8d8399" stroke-dasharray="4 5"/><path d="M${x(0)} ${floor}H${x(turns)}" stroke="#2c2238" stroke-width="2"/><polyline points="${points}" fill="none" stroke="${colour}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(turns)}" cy="${y(prices.at(-1))}" r="5.500" fill="${colour}"/>${game.history.map(umbrella).join('')}</svg>`;
 }
+
+// Gives a function that sizes a dialog's picture to the window. It returns how far the view is zoomed in.
+const fitPicture = (dialog, level) => () => {
+  const stage = dialog.firstChild;
+  const { clientWidth: wide, clientHeight: high } = dialog;
+  const across = wide > high;
+  // A tall picture stretches to fill the screen, so nothing is wasted in a screenshot.
+  const [w, h] = across ? [1200, 740] : [400, Math.min(900, Math.max(680, (400 * high) / wide))];
+  stage.classList.toggle('across', across);
+  const zoom = Math.min(wide / w, high / h);
+  stage.style.height = `${h}px`;
+  stage.style.transform = `translate(-50%, -50%) scale(${zoom})`;
+  // Cover the window with the view, around the best part of it.
+  const { clientWidth: gw, clientHeight: gh } = stage.querySelector('.e-window');
+  const z = Math.max(gw / 392, gh / 412);
+  stage.style.setProperty('--z', z);
+  stage.style.setProperty('--x', `${Math.min(0, Math.max(gw - 392 * z, gw / 2 - VIEWS[level].focus * z))}px`);
+  return zoom * z;
+};
 
 function showEnd(game, { onAgain, onClose }) {
   const dialog = document.getElementById('end');
@@ -1887,23 +2004,7 @@ function showEnd(game, { onAgain, onClose }) {
     ${earned.map((id) => `<div class="e-present e-${id}">${pictureOf(id)}</div>`).join('')}
     <div class="e-buttons"><button data-close>Round by round</button><button data-again autofocus>Play again</button></div></div>`;
   const stage = dialog.firstChild, card = stage.querySelector('.e-card');
-  let across;
-  const fitEnd = () => {
-    const { clientWidth: wide, clientHeight: high } = dialog;
-    across = wide > high;
-    // A tall picture stretches to fill the screen, so nothing is wasted in a screenshot.
-    const [w, h] = across ? [1200, 740] : [400, Math.min(900, Math.max(680, (400 * high) / wide))];
-    stage.classList.toggle('across', across);
-    const zoom = Math.min(wide / w, high / h);
-    stage.style.height = `${h}px`;
-    stage.style.transform = `translate(-50%, -50%) scale(${zoom})`;
-    // Cover the window with the view, around the best part of it.
-    const { clientWidth: gw, clientHeight: gh } = stage.querySelector('.e-window');
-    const z = Math.max(gw / 392, gh / 412);
-    stage.style.setProperty('--z', z);
-    stage.style.setProperty('--x', `${Math.min(0, Math.max(gw - 392 * z, gw / 2 - VIEWS[level].focus * z))}px`);
-    return zoom * z;
-  };
+  const fitEnd = fitPicture(dialog, level);
   dialog.onclose = () => {
     removeEventListener('resize', fitEnd);
     dialog.replaceChildren();
@@ -1923,7 +2024,7 @@ function showEnd(game, { onAgain, onClose }) {
   let from = null;
   const slide = (x) => { card.style.transform = x ? `translateX(${x}px)` : ''; card.style.opacity = 1 - Math.min(0.8, Math.abs(x) / 400); };
   card.onpointerdown = (e) => {
-    if (across || e.target.closest('button')) return;
+    if (stage.classList.contains('across') || e.target.closest('button')) return;
     from = e.clientX;
     card.setPointerCapture(e.pointerId);
   };
@@ -1940,6 +2041,74 @@ function showEnd(game, { onAgain, onClose }) {
   addEventListener('resize', fitEnd);
   paintView(stage.querySelector('.e-window'), level, Math.min(3, Math.max(1.5, zoom * devicePixelRatio)));
 }
+
+const showStart = (() => {
+// The opening page and how to play, shared by the desk and the phone. The opening page is a picture
+// like the one at the end of a game, so it uses that picture's wall, desk and window from end.css.
+const umbrella = '<svg class="s-umbrella" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v4M24 24v14q0 5-5 5t-5-5" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/><path d="M4 26Q5 8 24 8t20 18q-3-4-6.700-4t-6.600 4q-3-4-6.700-4t-6.700 4q-3-4-6.600-4T4 26z" fill="currentColor"/></svg>';
+const snap = (id) => `<span class="s-photo"><svg viewBox="0 0 120 90" aria-hidden="true">${PICTURES[id]}</svg></span>`;
+
+// The guide's numbers come from the settings, so they can't go out of date.
+function guide({ params, investigations }) {
+  const { research, policy, ladder } = params;
+  const range = '<svg viewBox="0 0 240 90" aria-hidden="true"><rect x="8" y="34" width="224" height="26" fill="#dedabf" stroke="#2c2238" stroke-width="2"/><path d="M42 35h152v24H42z" fill="#a9cbdc"/><path d="M92 35h62v24H92z" fill="#2d6f9e"/><rect x="118" y="25" width="12" height="44" fill="#e4572e" stroke="#2c2238" stroke-width="2"/></svg>';
+  const shares = '<svg viewBox="0 0 240 90" aria-hidden="true"><path d="M10 80h220" stroke="#2c2238" stroke-width="2"/><path d="M10 58h220" stroke="#8d8399" stroke-dasharray="4 5"/><path d="M12 58l42-12 42 20 42-26 42-6 42-22" fill="none" stroke="#17694c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="222" cy="12" r="7" fill="#17694c"/></svg>';
+  const steps = [
+    ['Meet the client', `${snap('cars')}<i>Office dog</i>`, `Each folder comes with ${policy.startingTraits} facts about them, good or bad. They’re also hints about what else might be going on.`],
+    ['Look into them', '<i class="s-found">Homemade parts</i><i class="s-found">Dodgy upkeep</i>', `Choose ${research.perYear} investigations out of ${investigations.length}. Follow the hints to pick the ones most likely to find something. What you learn helps you work out the price.`],
+    ['Name a price', range, 'The bar shows where the fair price probably is. Quote the fair price or less and they’ll always sign. Go over it and you could make more, or lose them.'],
+    ['See how it went', shares, 'Charge too little and their claims cost more than they paid you. Profits push your share price up. Losses and lost customers pull it down.'],
+  ];
+  return `<div class="s-paper" tabindex="0"><h2>How to play</h2>
+    <p>You set the prices at an insurance company. You’ll see ${ladder.turns} clients, one every ${ladder.yearsPerTurn} years. For each one:</p>
+    <ol>${steps.map(([title, art, text], k) => `<li><div class="s-art">${art}</div><h3>${k + 1}. ${title}</h3><p>${text}</p></li>`).join('')}</ol>
+    <p><b>Keep an eye on the view.</b> People try bolder things when they can afford the insurance, so your prices shape the future, and who walks in next.</p></div>`;
+}
+
+// `playing` is the round of a game to carry on with, if there is one. `help` opens the guide by itself, during a game.
+function showStart(data, { level = 0, playing, help = false, onNew, onClose }) {
+  const dialog = document.getElementById('start');
+  let resize;
+  const tidy = () => { removeEventListener('resize', resize); resize = null; };
+  const show = (html) => { tidy(); dialog.innerHTML = html; };
+  function title() {
+    show(`<div class="e-stage"><div class="e-wall"></div><div class="e-desk"></div><div class="e-window" role="img"></div>
+      <section class="s-title">${umbrella}<h1>Years of Actuarial Experience</h1><p>Everything needs insurance.<br>The actuary prices it.</p></section>
+      <div class="s-photos">${['cars', 'jet-packs', 'moon-homes', 'farms', 'drones'].map(snap).join('')}</div>
+      <div class="s-buttons">${playing
+        ? `<button class="s-go" data-play autofocus>Carry on from round ${playing}</button><button data-how>How to play</button><button data-new>New game</button>`
+        : '<button class="s-go" data-how autofocus>Start</button>'}</div></div>`);
+    resize = fitPicture(dialog, level);
+    addEventListener('resize', resize);
+    const zoom = resize();
+    dialog.scrollTo(0, 0);
+    paintView(dialog.querySelector('.e-window'), level, Math.min(3, Math.max(1.5, zoom * devicePixelRatio)));
+  }
+  function how() {
+    show(`<div class="s-how">${guide(data)}<div class="s-buttons">${help
+      ? '<button class="s-go" data-play>Back to the game</button>'
+      : `<button data-back>Back</button><button class="s-go" data-play>${playing ? `Carry on from round ${playing}` : 'Meet your first client'}</button>`}</div></div>`);
+    dialog.querySelector('.s-go').focus({ preventScroll: true });
+  }
+  dialog.onclose = () => { tidy(); dialog.replaceChildren(); onClose?.(); };
+  dialog.onclick = ({ target }) => {
+    const button = target.closest('button');
+    if (!button) return;
+    const { dataset } = button;
+    if ('how' in dataset) how();
+    else if ('back' in dataset) title();
+    // Ask once more before losing a game.
+    else if ('new' in dataset) { button.textContent = 'Lose this game?'; delete dataset.new; dataset.sure = ''; }
+    else {
+      if ('sure' in dataset) onNew();
+      dialog.close();
+    }
+  };
+  dialog.showModal();
+  if (help) how(); else title();
+}
+return showStart;
+})();
 
 // Usually empty. It can hold a seed, and steps for jumping to a screen: see jump.js.
 const address = readAddress(location.hash);
@@ -1968,6 +2137,19 @@ function keepGame(game) {
 // Lets boss/index.html change the technology level and letters of the game it is showing.
 function offerSwitches(switches) {
   if (self !== top) window.boss = { ...switches, stage: () => { const { game } = switches.now(); return { level: levelOf(game), letters: lettersOf(game).at(-1)?.look ?? '' }; } };
+}
+
+// The opening page, once a visit. Refreshing part-way through a game goes straight back to it.
+// It would get in the way of a jump to a screen, and of boss/index.html.
+function openingPage({ game, year }, { onNew, onClose }) {
+  const OPENED = 'actuary-game-opened', playing = game.moves.length > 0;
+  let opened;
+  try { opened = sessionStorage.getItem(OPENED); } catch { /* Some browsers block storage. */ }
+  if (location.hash || self !== top || (playing && opened)) return;
+  showStart(data, { level: levelOf(game), playing: playing && year.number, onNew, onClose: () => {
+    try { sessionStorage.setItem(OPENED, 'yes'); } catch { /* It will show again after a refresh. */ }
+    onClose?.();
+  } });
 }
 
 // When the window becomes phone-sized, or stops being, open the page again with the other look.
@@ -2007,7 +2189,7 @@ const UMBRELLA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v4M2
 const newSeed = () => Math.random().toString(36).slice(2, 8);
 let phones = 0;
 // A phone inside `home`. `still` is for showing many at once, with simpler paintings.
-function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, seed = newSeed(), saved, onChange = () => {}, onAgain = () => {}, onEnd, say = () => {} } = {}) {
+function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, seed = newSeed(), saved, onChange = () => {}, onAgain = () => {}, onEnd, onHelp, say = () => {} } = {}) {
   // Playing a saved game's moves again doesn't need drawing until the end.
   let quiet = Boolean(saved);
   let game, year, first, opening, order, latest, price, picked, report, tab, busy, ended, history, painted, lastBand, fresh, open10;
@@ -2059,7 +2241,7 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     const now = history.filter((n) => n.round === history[0].round);
     $('.feed').classList.toggle('fresh', !!year.result && fresh);
     fresh = false;
-    $('.feed').innerHTML = `${important()}<hr>${now.map((n) => notif(n)).join('')}${history.length > now.length ? '<button class="earlier" data-earlier>Earlier news and letters</button>' : ''}${year.result && !isOver(game) ? '<button class="earlier" data-restart>Start a new game</button>' : ''}`;
+    $('.feed').innerHTML = `${important()}<hr>${now.map((n) => notif(n)).join('')}${history.length > now.length ? '<button class="earlier" data-earlier>Earlier news and letters</button>' : ''}${year.result && !isOver(game) ? '<button class="earlier" data-restart>Start a new game</button>' : ''}${onHelp && !year.result ? '<button class="earlier" data-help>How to play</button>' : ''}`;
     const waiting = !year.result;
     $('.dock').innerHTML = `<button class="app" data-tab="look" aria-label="Open Quotes${waiting ? ', 1 client waiting' : ''}"><span class="icon">${UMBRELLA}</span><small>Quotes</small>${waiting ? '<b>1</b>' : ''}</button>`;
   }
@@ -2173,6 +2355,7 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     else if ('restart' in d) open('Start a new game?', '<p>You’ll lose this one.</p><button class="go wide" data-again>Start a new game</button>');
     else if ('again' in d) again();
     else if ('end' in d) seeEnd();
+    else if ('help' in d) onHelp();
     else if ('known' in d) open(year.product.name, `<p>The broker says: “${esc(year.product.pitch)}”</p>` + order.map((i) => `<div class="clue${mine(i)}">${esc(trait(i).name)}<small>${esc(trait(i).clues[0])}</small></div>`).join(''));
     else if ('earlier' in d) open('News and letters', history.map((n) => notif(n)).join(''));
     else if ('why' in d) {
@@ -2191,7 +2374,7 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     quiet = false;
     draw();
   }
-  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw, controls, switches: {
+  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw, again, controls, switches: {
     now: controls.now,
     level: (level) => {
       setLevel(game, level);
@@ -2219,10 +2402,12 @@ const phone = mount(document.getElementById('frame'), {
   onChange: (level, year, game) => keepGame(game),
   onAgain: clearAddress,
   onEnd: showEnd,
+  onHelp: () => showStart(data, { help: true }),
   say: (text) => { document.getElementById('say').textContent = text; },
 });
 offerSwitches(phone.switches);
 playSteps(address.plan, phone.controls);
+openingPage(phone.controls.now(), { onNew: phone.again });
 addEventListener('resize', phone.redraw);
 } else {
 // What the page does on a computer: draws the desk, answers clicks, and stacks the desk in a narrow window.
@@ -2349,7 +2534,7 @@ function workPane() {
     const used = year.asked.includes(v.id);
     return `<div class="ask"><button data-ask="${v.id}" aria-describedby="tip-${v.id}" ${left && !used ? '' : 'disabled'}>${esc(v.name)}${used ? '<b aria-label="done">✓</b>' : ''}</button><span class="tip" role="tooltip" id="tip-${v.id}">${esc(v.about)}</span></div>`;
   }).join('');
-  return `<div class="row"><b>${left ? 'What do you want to look into?' : 'Time to name a price.'}</b><span class="pips" role="img" aria-label="${left} investigations left">${Array.from({ length: total }, (_, k) => `<i class="${k < left ? 'on' : ''}"></i>`).join('')}</span></div>
+  return `<div class="row"><b>${left ? 'What do you want to look into?' : 'Time to name a price.'}</b><button class="more small" style="margin-left:auto;padding:0" data-help>How to play</button><span class="pips" role="img" aria-label="${left} investigations left">${Array.from({ length: total }, (_, k) => `<i class="${k < left ? 'on' : ''}"></i>`).join('')}</span></div>
     <div class="asks">${asks}</div>
     <div class="row small"><span>9 in 10 chance the fair price is</span><b>${money(year.band.low)} to ${money(year.band.high)}</b></div>
     <div class="range">${span('was', first)}${span('now', year.band)}<input id="slider" type="range" min="0" max="1000" value="${slide()}" aria-label="Your price, on a slider"></div>
@@ -2527,6 +2712,7 @@ $('screen').addEventListener('click', (e) => {
     openUp('Start a new game?', '<p>You’ll lose this one.</p><button class="go" data-again>Start a new game</button> ');
   } else if ('end' in b.dataset) seeEnd();
   else if ('again' in b.dataset) again();
+  else if ('help' in b.dataset) showStart(data, { help: true, onClose: toScreen });
 });
 
 function fit() {
@@ -2563,6 +2749,7 @@ if (saved) {
   draw();
 }
 playSteps(address.plan, controls);
+openingPage(controls.now(), { onNew: again, onClose: toScreen });
 // The notes are sized to their writing, so size them again whenever a font arrives.
 document.fonts.addEventListener('loadingdone', fit);
 }
