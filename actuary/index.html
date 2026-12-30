@@ -796,6 +796,7 @@ function summary(game) {
 // play.html#seed/good*3,bad plays three good rounds and a bad loss. The README lists the steps.
 
 
+
 // What each kind of round quotes, as a multiple of the fair price. They follow the game's own
 // rules: a customer always signs at the fair price or less, and never at twice the fair price.
 const QUOTES = { good: 1, bad: 0.5, lost: 2 };
@@ -808,30 +809,42 @@ function readAddress(hash) {
 
 function readSteps(plan) {
   return plan.slice(1).split(',').filter(Boolean).flatMap((step) => {
-    const [, name, times = 1] = /^(good|bad|lost|ask|next|level[1-8]|praise[1-6]|blame[1-6])(?:\*(\d+))?$/.exec(step) ?? [];
-    if (!name) throw new Error(`Can't jump to "${step}". Use good, bad, lost, ask, next, level1 to level8, praise1 to praise6 or blame1 to blame6, such as good*3,bad`);
+    const [, name, times = 1] = /^(good|bad|lost|ask|next|level[1-8])(?:\*(\d+))?$/.exec(step) ?? [];
+    if (!name) throw new Error(`Can't jump to "${step}". Use good, bad, lost, ask, next or level1 to level8, such as good*3,bad`);
     return new Array(Number(times)).fill(name);
   });
 }
 
-// Plays rounds until this many letters have come, all at the technology level it is already at.
-function bringLetters(kind, count, controls) {
-  const { game } = controls.now();
-  const { data } = game;
-  const { company, ladder } = data.params;
-  // Change this game's own settings, so that a new game goes back to the real ones.
-  const use = (changes) => { game.data = { ...data, params: { ...data.params, ...changes } }; };
-  // Praise comes with every good round, however low the share price is.
-  const praise = kind === 'praise' ? { company: { ...company, praiseMarks: company.praiseMarks.map((mark, k) => (k < count ? 0 : mark)) } } : {};
-  use({ ...praise, ladder: { ...ladder, winGain: 0, cheapGain: 0, leastGain: 0, mostGain: 0 } });
-  const [step, letters] = kind === 'praise' ? ['good', goodResults] : ['bad', badLosses];
-  while (letters(game).length < count) playSteps(`/${step}`, controls);
-  use(praise);
+// Changes the technology level, from 0, without playing anything.
+function setLevel(game, level) {
+  game.appetite = level * game.data.params.ladder.appetitePerLevel + 0.01;
+}
+
+// Gives this round back, so that it can start again with a client from the new level.
+function undoRound(game, year) {
+  game.year--;
+  game.used.delete(year.product.id);
+}
+
+// Swaps every letter so far for the first `count` angry ('from') or happy ('good') ones, without playing
+// anything. Only boss/index.html uses it. Letters earned later carry on from there.
+function setLetters(game, look, count, date) {
+  const after = game.history.at(-1)?.number ?? 0;
+  // Only the last one is new.
+  const rounds = Array.from({ length: count }, (_, k) => ({ number: k === count - 1 ? after : -1, date }));
+  game.staged = { after, from: look === 'from' ? rounds : [], good: look === 'good' ? rounds : [] };
+}
+
+// Every letter so far, oldest first.
+function lettersOf(game) {
+  const { after, from, good } = game.staged ?? { after: 0, from: [], good: [] };
+  const since = ({ number }) => number > after;
+  // There is one present for each letter of praise, so stop when they run out.
+  return letters([...from, ...badLosses(game).filter(since)], [...good, ...goodResults(game).filter(since)].slice(0, PRAISE.length));
 }
 
 // `now` gives the game and its current round. The rest do what the buttons do.
-function playSteps(plan, controls) {
-  const { now, ask, quote, next } = controls;
+function playSteps(plan, { now, ask, quote, next }) {
   for (const step of readSteps(plan)) {
     const { game, year } = now();
     if (step === 'next') {
@@ -839,19 +852,11 @@ function playSteps(plan, controls) {
       next();
       continue;
     }
-    const [, kind, count] = /^(praise|blame)(\d)$/.exec(step) ?? [];
-    if (kind) {
-      bringLetters(kind, Number(count), controls);
-      continue;
-    }
     if (year.result && isOver(game)) throw new Error('The game has no rounds left');
     if (step.startsWith('level')) {
-      game.appetite = (Number(step.slice(5)) - 1) * game.data.params.ladder.appetitePerLevel + 0.01;
+      setLevel(game, Number(step.slice(5)) - 1);
       // Each level has its own clients, so start this round again.
-      if (!year.result) {
-        game.year--;
-        game.used.delete(year.product.id);
-      }
+      if (!year.result) undoRound(game, year);
       next();
       continue;
     }
@@ -1797,7 +1802,7 @@ const address = readAddress(location.hash);
 function clearAddress() {
   if (!location.hash) return;
   history.replaceState(null, '', location.href.split('#')[0]);
-  saving = self === top; // Not inside boss/index.html, which would replace the game you were playing.
+  saving = self === top;
 }
 // Typing a new address only changes the part after the #, which doesn't load the page again by itself.
 addEventListener('hashchange', () => location.reload());
@@ -1805,12 +1810,19 @@ addEventListener('hashchange', () => location.reload());
 // The game is kept in the browser's storage after every move. A game from a typed address isn't,
 // so that looking at a screen can't replace the game you were playing.
 const SAVED = 'actuary-game', RULES = 'a92950990cb1';
-let saving = !location.hash;
+// Nor is one inside boss/index.html, for the same reason.
+let saving = !location.hash && self === top;
 let saved;
 try { if (saving) saved = readSave(localStorage.getItem(SAVED), RULES, data); } catch { saving = false; } // Some browsers block storage.
 function keepGame(game) {
+  if (window.boss) dispatchEvent(new Event('drawn'));
   if (!saving) return;
   try { localStorage.setItem(SAVED, packGame(game, RULES)); } catch { saving = false; }
+}
+
+// Lets boss/index.html change the technology level and letters of the game it is showing.
+function offerSwitches(switches) {
+  if (self !== top) window.boss = { ...switches, stage: () => { const { game } = switches.now(); return { level: levelOf(game), letters: lettersOf(game).at(-1)?.look ?? '' }; } };
 }
 
 // When the window becomes phone-sized, or stops being, open the page again with the other look.
@@ -1892,6 +1904,10 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
   }
   // Each round adds a headline, and a letter if it went badly.
   const news = (story) => history.unshift({ round: game.history.length, from: 'The Daily Risk', title: HEADLINES[levelOf(game)], text: story, date: year.date });
+  const asNews = (post, k, round) => {
+    const { who, subject, says, date, good } = post[k];
+    return { round, letter: true, from: who[0].toUpperCase() + who.slice(1), title: subject, text: says, date, present: good && PRESENT_ORDER[post.slice(0, k).filter((l) => l.good).length] };
+  };
   function feed() {
     const now = history.filter((n) => n.round === history[0].round);
     $('.feed').classList.toggle('fresh', !!year.result && fresh);
@@ -1961,8 +1977,8 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     price = amount;
     namePrice(game, year, price);
     picked = null; latest = []; tab = 'home'; fresh = true;
-    const r = year.result, praised = goodResults(game), letter = letters(badLosses(game), praised).at(-1);
-    if (letter?.number === year.number) history.unshift({ round: game.history.length, from: letter.who[0].toUpperCase() + letter.who.slice(1), title: letter.subject, text: letter.says, date: year.date, present: letter.good && PRESENT_ORDER[praised.length - 1] });
+    const r = year.result, post = lettersOf(game), letter = post.at(-1);
+    if (letter?.number === year.number) history.unshift(asNews(post, post.length - 1, game.history.length));
     const size = money(Math.abs(r.profit));
     const lines = !r.won ? ['Insurer loses customer, blames customer.']
       : r.profit < 0 ? [`Insurer loses ${size}, calls it “character building”.`, `Insurer loses ${size}, blames the weather.`]
@@ -2027,7 +2043,27 @@ function mount(home, { level: start = 0, tab: firstTab = 'home', still = false, 
     quiet = false;
     draw();
   }
-  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw, controls };
+  return { jump: (level) => { $('.sheet').hidden = true; begin(level); }, end: (times) => { if (!year.result) { $('.sheet').hidden = true; quote(explain(game, year).fair * times); } }, redraw: draw, controls, switches: {
+    now: controls.now,
+    level: (level) => {
+      setLevel(game, level);
+      if (!year.result) {
+        const was = tab;
+        undoRound(game, year);
+        next();
+        tab = was;
+      }
+      history[0].title = HEADLINES[levelOf(game)];
+      draw();
+    },
+    letters: (look, count) => {
+      setLetters(game, look, count, year.date);
+      const [latest, ...older] = history.filter((n) => !n.letter), post = lettersOf(game);
+      // The last letter goes with the latest news, and the rest with the earlier news.
+      history = [latest, ...post.map((_, k) => asNews(post, k, k === post.length - 1 ? latest.round : -1)).reverse(), ...older];
+      draw();
+    },
+  } };
 }
 const phone = mount(document.getElementById('frame'), {
   seed: address.seed ?? saved?.seed,
@@ -2036,6 +2072,7 @@ const phone = mount(document.getElementById('frame'), {
   onAgain: clearAddress,
   say: (text) => { document.getElementById('say').textContent = text; },
 });
+offerSwitches(phone.switches);
 playSteps(address.plan, phone.controls);
 addEventListener('resize', phone.redraw);
 } else {
@@ -2222,7 +2259,7 @@ function endPane() {
     <b>Round by round</b><table>${game.history.map(past).join('')}</table>`;
 }
 
-function mail() { return letters(badLosses(game), goodResults(game)); }
+function mail() { return lettersOf(game); }
 
 // The in-tray shows the latest letter, on top of the ones before it.
 function drawTray() {
@@ -2247,7 +2284,7 @@ function drawPresents() {
   $('stage').classList.toggle('heap', earned.length > PRESENT_ORDER.indexOf('statue'));
   // The front page is the paper until the next result. Then it leans on the tiger's cheek, getting old.
   const front = earned[PRESENT_ORDER.indexOf('front')];
-  const old = Boolean(front) && front.number !== game.history.at(-1)?.number;
+  const old = Boolean(front) && front.number !== (game.history.at(-1)?.number ?? 0);
   $('stage').classList.toggle('special', Boolean(front) && !old);
   $('front').classList.toggle('old', old);
   $('paw').classList.toggle('here', old);
@@ -2357,6 +2394,15 @@ $('caps').innerHTML = [0, 1, 2].map((r) => Array.from({ length: 12 }, (_, k) => 
 addEventListener('resize', fit);
 fit();
 const controls = { now: () => ({ game, year }), ask, quote, next: goOn };
+offerSwitches({
+  now: controls.now,
+  level: (level) => {
+    setLevel(game, level);
+    if (year.result) draw();
+    else { undoRound(game, year); nextYear(); }
+  },
+  letters: (look, count) => { setLetters(game, look, count, year.date); draw(); },
+});
 quiet = Boolean(saved);
 newGame(address.seed ?? saved?.seed, saved?.bands);
 if (saved) {

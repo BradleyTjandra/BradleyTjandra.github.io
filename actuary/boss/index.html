@@ -28,35 +28,42 @@ select { width: 210px; padding: 0 6px; }
   <div class="pick"><label for="letters">Letters</label><button aria-label="Angrier">‹</button><select id="letters"></select><button aria-label="Happier">›</button></div>
 </nav>
 <script>
-// Shows the real game, and moves it around with the steps in src/jump.js.
+// Shows the real game, and changes its technology level and letters where it is, without playing any rounds.
+// The game offers `boss` for this: see offerSwitches in src/play.template.html.
 // The live game is the index page of the folder above. In the project, it is play.html.
-const game = ['localhost', '127.0.0.1'].includes(location.hostname) ? '../play.html' : '../';
+const frame = document.querySelector('iframe');
 const level = document.getElementById('level'), letters = document.getElementById('letters');
 const bosses = ['Manager', 'Head of Pricing', 'CUO', 'CEO', 'Board', 'Shareholders'];
-for (let k = 1; k <= 8; k++) level.add(new Option(`Level ${k} of 8`, `level${k}`));
-bosses.map((name, k) => new Option(`Angry: ${name}`, `blame${k + 1}`)).reverse().forEach((o) => letters.add(o));
+for (let k = 0; k < 8; k++) level.add(new Option(`Level ${k + 1} of 8`, k));
+bosses.map((name, k) => new Option(`Angry: ${name}`, `from${k + 1}`)).reverse().forEach((o) => letters.add(o));
 letters.add(new Option('No letters yet', '', true, true));
-bosses.forEach((name, k) => letters.add(new Option(`Happy: ${name}`, `praise${k + 1}`)));
+bosses.forEach((name, k) => letters.add(new Option(`Happy: ${name}`, `good${k + 1}`)));
 
-const frame = document.querySelector('iframe');
-function show() {
+// Playing on can change both, so keep the bar in step with the game.
+function sync() {
+  const stage = frame.contentWindow.boss.stage();
+  level.value = stage.level;
+  letters.value = stage.letters;
   for (const select of [level, letters]) {
     select.previousElementSibling.disabled = select.selectedIndex === 0;
     select.nextElementSibling.disabled = select.selectedIndex === select.length - 1;
   }
-  const steps = [level.value, letters.value].filter(Boolean).join();
-  // The game loads itself again when the part after the # changes. Replacing keeps the back button useful.
-  frame.contentWindow.location.replace(new URL(`${game}#boss/${steps}`, location.href));
 }
+frame.onload = () => {
+  if (!frame.contentWindow.boss) return;
+  frame.contentWindow.addEventListener('drawn', sync);
+  sync();
+};
+level.onchange = () => frame.contentWindow.boss?.level(Number(level.value));
+letters.onchange = () => frame.contentWindow.boss?.letters(letters.value.slice(0, 4), Number(letters.value.slice(4)));
 document.querySelector('nav').onclick = ({ target }) => {
   if (target.tagName !== 'BUTTON') return;
   const down = target.nextElementSibling?.tagName === 'SELECT';
   const select = down ? target.nextElementSibling : target.previousElementSibling;
   select.selectedIndex += down ? -1 : 1;
-  show();
+  select.onchange();
 };
-level.onchange = letters.onchange = show;
-show();
+frame.src = ['localhost', '127.0.0.1'].includes(location.hostname) ? '../play.html' : '../';
 </script>
 </body>
 </html>
