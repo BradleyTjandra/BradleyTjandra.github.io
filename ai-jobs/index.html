@@ -40,18 +40,28 @@ permalink: /ai-jobs/
   .hits button:hover, .hits button:focus { background: var(--tint); }
   .top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 32vw, 210px); align-items: end; margin-top: 1.6rem; }
   .top h2 { margin: 0; font-size: clamp(1.6rem, 6.4vw, 2.7rem); }
-  .top .score { font-size: clamp(3.9rem, 20vw, 9rem); white-space: nowrap; font-weight: 900; line-height: .95; letter-spacing: -.03em; padding-bottom: .8rem; }
+  .top .score { font-size: clamp(3.9rem, 20vw, 9rem); white-space: nowrap; font-weight: 900; line-height: .95; letter-spacing: -.03em; }
+  .top .label { margin: .35rem 0 1rem; font-size: clamp(1.1rem, 4.6vw, 1.5rem); font-weight: 600; line-height: 1.25; }
   .top svg { display: block; width: 100%; margin-bottom: -9px; position: relative; z-index: 1; }
   .board { padding: 14px; background: var(--edge); border-radius: 14px; }
-  .notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w), 1fr)); gap: 8px; }
-  .notes button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px 3px 12px 3px; box-shadow: 0 3px 0 rgba(20, 10, 60, .22);
-    background: linear-gradient(to top, var(--ai) var(--v), transparent var(--v)), repeating-linear-gradient(transparent 0 9px, var(--line) 9px 11px) 50% 60% / 64% 33px no-repeat, var(--note); transform: rotate(var(--r)); transition: transform .15s; }
+  .board h3 { margin: 0 0 .7rem; font-size: 1.05rem; }
+  .notes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; max-width: 30rem; }
+  .notes button { aspect-ratio: 1; width: 100%; padding: 0; border: 0; border-radius: 3px 3px 12px 3px; box-shadow: 0 3px 0 rgba(20, 10, 60, .22);
+    background: linear-gradient(to top, var(--ai) var(--v), transparent var(--v)), repeating-linear-gradient(transparent 0 6px, var(--line) 6px 8px) 50% 55% / 60% 22px no-repeat, var(--note); transform: rotate(var(--r)); transition: transform .15s; }
   .notes button:hover { transform: rotate(0) scale(1.06); }
   .notes button[aria-pressed=true] { outline: 3px solid var(--wall-ink); outline-offset: 2px; transform: none; }
-  .read { margin-top: 12px; padding: .8rem 1rem; min-height: 5.6rem; border-radius: 8px; background: var(--note); color: var(--wall-ink); }
-  .read b { display: block; }
+  .notes .more.wide { grid-column: span 2; aspect-ratio: auto; }
+  .notes .more { white-space: nowrap; line-height: 1; background: none; box-shadow: none; border: 2px solid var(--wall-ink); color: var(--wall-ink); font-size: min(.85rem, 3.3vw); font-weight: 700; transform: none; }
+  .wall a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+  .read { margin-top: 12px; padding: .8rem 1rem; border-radius: 8px; background: var(--note); color: var(--wall-ink); }
+  .read ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+  .read small { display: block; margin-top: .2rem; font-size: .92rem; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; font-weight: 600; }
+  .legend span { display: flex; align-items: center; gap: .45rem; }
+  .legend i { width: 24px; height: 24px; border-radius: 2px 2px 8px 2px; box-shadow: 0 2px 0 rgba(20, 10, 60, .22); background: linear-gradient(to top, var(--ai) var(--v), transparent var(--v)), repeating-linear-gradient(transparent 0 4px, var(--line) 4px 6px) 50% 55% / 60% 16px no-repeat, var(--note); }
   .key { margin: .7rem 0 0 !important; font-size: .92rem; }
 
+  .say mark { padding: .05em .35em; border-radius: 6px; background: #ffc93c; color: #221a4d; font-weight: 700; }
   .say { font-size: 1.15rem; margin: 1.6rem 0 .6rem !important; }
   .aj details { border-radius: 14px; background: var(--tint); margin-top: .7rem; }
   .aj summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: .4rem 1.1rem; cursor: pointer; font-weight: 600; list-style: none; }
@@ -76,7 +86,7 @@ permalink: /ai-jobs/
   .filters { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 0 0 .8rem; }
   .filters label { font-size: .92rem; color: var(--muted); }
   .filters select { display: block; width: 100%; min-height: 48px; padding: .4rem .7rem; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); }
-  @media (min-width: 700px) { .aj h1 { font-size: 1.8rem; } .notes { grid-template-columns: repeat(auto-fill, minmax(calc(var(--w) * 1.55), 1fr)); gap: 12px; } }
+  @media (min-width: 700px) { .aj h1 { font-size: 1.8rem; } }
   @media (prefers-reduced-motion: reduce) { .notes button { transition: none; } }
 </style>
 <div class="aj">
@@ -86,7 +96,7 @@ permalink: /ai-jobs/
       <input id="aj-q" type="search" autocomplete="off" placeholder="Type a job" aria-label="Find a job" aria-controls="aj-hits">
       <ul class="hits" id="aj-hits" hidden></ul>
     </div>
-    <div id="aj-wall" aria-live="polite"><p style="margin-top:1.5rem">Loading 756 jobs…</p></div>
+    <div id="aj-wall"><p style="margin-top:1.5rem">Loading 756 jobs…</p></div>
   </div>
 
   <p class="say" id="aj-say"></p>
@@ -118,7 +128,7 @@ permalink: /ai-jobs/
   <div class="btns"><button class="btn alt" id="aj-more">Show more</button></div>
 
   <h2>How much to trust it</h2>
-  <p>Treat it as a rough signal. It isn't the share of the job AI has taken, or the chance of losing it. Small professions can score low just because their tasks rarely come up: pricing and reserving both score 0% for actuaries. The task lists are American, and the usage is from August and November 2025, on Claude only.</p>
+  <p>Treat it as a rough signal. “Done with AI” includes people working alongside it, so it isn't the share of the job AI has taken over, or the chance of losing it. Small professions can score low just because their tasks rarely come up: pricing and reserving both score 0% for actuaries. The task lists are American, and the usage is from August and November 2025, on Claude only.</p>
   <p class="note">Data: <a href="https://www.anthropic.com/research/labor-market-impacts">Labor market impacts of AI</a> by Anthropic, using the <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/labor_market_impacts/2026_12">December 2026 scores</a> (MIT licence). Task descriptions are from the O*NET 27.2 Database by the U.S. Department of Labor, Employment and Training Administration, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, matched here to their scores. The time share in the actuary example and the similar-job matches are this page's own, not Anthropic's. This page isn't affiliated with or endorsed by either.</p>
 </div>
 <script>
@@ -188,9 +198,9 @@ permalink: /ai-jobs/
 
   const explain = j => {
     const some = `${j.n} out of ${j.m} tasks associated with this job ${j.n === 1 ? 'is' : 'are'} already partly done with AI`;
-    if (!j.n) return `Anthropic looked at ${j.m} tasks associated with this job and didn't find enough AI use to count, so it scores 0%. That doesn't mean AI can't help with it.`;
-    if (!j.s) return `Anthropic scores this job at 0%. Its data does link ${j.n} out of ${j.m} tasks to some AI use, but that didn't count towards the score, so the task breakdown here is less certain.`;
-    return `Anthropic found that ${some}. ${j.n === 1 ? 'Allowing for how much of the job that task takes up, that comes to' : 'Allowing for how much of the job each one takes up, that adds up to'} ${pct(j.s)}.`;
+    if (!j.n) return `Anthropic looked at ${j.m} tasks associated with this job and didn't find enough AI use to count, so it scores <mark>0%</mark>. That doesn't mean AI can't help with it.`;
+    if (!j.s) return `Anthropic scores this job at <mark>0%</mark>. Its data does link ${j.n} out of ${j.m} tasks to some AI use, but that didn't count towards the score, so the task breakdown here is less certain.`;
+    return `Anthropic found that ${some}. ${j.n === 1 ? 'Allowing for how much of the job that task takes up, that comes to' : 'Allowing for how much of the job each one takes up, that adds up to'} <mark>${pct(j.s)}</mark>.`;
   };
 
   const pack = c => {
@@ -198,10 +208,13 @@ permalink: /ai-jobs/
     return packs[g] ??= fetch(`tasks/${g}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete packs[g]; throw e; });
   };
 
-  const read = i => {
-    const [t, v] = tasks[i];
-    document.querySelectorAll('.notes button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-    $('aj-read').innerHTML = `<b>${v ? pct(v) + ' for this task' : 'Little or no AI use found'}</b>${esc(t)}`;
+  const read = b => {
+    const was = b.getAttribute('aria-pressed') === 'true', box = $('aj-read');
+    document.querySelectorAll('.notes button').forEach(x => x.setAttribute('aria-pressed', x === b && !was));
+    box.hidden = was;
+    if (b.dataset.note === 'rest') { box.innerHTML = `The other tasks:<ul>${tasks.slice(tasks.length < 123 ? 23 : 22).map(([t, v]) => `<li>${esc(t)} <b class="num">${pct(v)}</b></li>`).join('')}</ul>`; return; }
+    const [t, v] = tasks[+b.dataset.note];
+    box.innerHTML = `${esc(t)}<small>${v ? `AI score for this one task: ${pct(v)}` : 'Little or no AI use found'}</small>`;
   };
 
   const show = async (c, push) => {
@@ -213,14 +226,15 @@ permalink: /ai-jobs/
     catch { if (cur === c) $('aj-wall').innerHTML = `<p style="margin-top:1.5rem">${esc(j.t)} scores ${pct(j.s)}, but its task list didn't load. Check your connection and pick the job again.</p>`; return; }
     if (cur !== c) return;
     tasks = got;
-    const w = j.m <= 15 ? 54 : j.m <= 40 ? 42 : 32;
+    const fit = j.m <= 24 ? j.m : j.m < 123 ? 23 : 22, rest = j.m - fit;
     $('aj-wall').innerHTML = `
-      <div class="top"><div><h2>${esc(j.t)}</h2><div class="score num">${pct(j.s)}</div></div>${worker(c)}</div>
-      <div class="board"><div class="notes" style="--w:${w}px" role="group" aria-label="Tasks in this job">${tasks.map(([t, v], i) => `<button data-note="${i}" aria-label="${esc(t)} ${pct(v)}" style="--v:${v}%;--r:${[-2, 1.5, -1, 2, 0, -1.5, 1][i % 7]}deg"></button>`).join('')}</div>
-      <div class="read" id="aj-read"></div></div>
-      <p class="key">Each note is one task. The more it's filled in, the more of it is handed to AI. Tap one to read it.</p>`;
-    read(0);
-    $('aj-say').textContent = explain(j);
+      <div class="top"><div><h2>${esc(j.t)}</h2><div class="score num">${pct(j.s)}</div><p class="label">of this job is already done with AI*</p></div>${worker(c)}</div>
+      <div class="board"><h3>${j.n ? `${j.n} of its ${j.m} tasks ${j.n === 1 ? 'shows' : 'show'} AI use` : `None of its ${j.m} tasks show enough AI use to count`}</h3>
+      <div class="notes" role="group" aria-label="Tasks in this job">${tasks.slice(0, fit).map(([t, v], i) => `<button data-note="${i}" aria-pressed="false" aria-label="${esc(t)}" style="--v:${v}%;--r:${[-2, 1.5, -1, 2, 0, -1.5, 1][i % 7]}deg"></button>`).join('')}${rest ? `<button class="more${rest > 99 ? ' wide' : ''}" data-note="rest" aria-pressed="false" aria-label="${rest} more tasks">+${rest}</button>` : ''}</div>
+      <div class="read" id="aj-read" aria-live="polite" hidden></div></div>
+      <p class="key legend"><span><i style="--v:100%"></i>= 100% AI</span><span><i style="--v:0%"></i>= 0% AI</span><span>Tap to see task</span></p>
+      <p class="key">* According to Anthropic: <a href="https://www.anthropic.com/research/labor-market-impacts">the study</a> and <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/labor_market_impacts/2026_12">the December 2026 scores</a>.</p>`;
+    $('aj-say').innerHTML = explain(j);
     const on = tasks.filter(t => t[1]), off = tasks.filter(t => !t[1]);
     const list = (name, l, f) => l.length ? `<details><summary>${name} (${l.length})</summary><div><ul>${l.map(f).join('')}</ul></div></details>` : '';
     $('aj-job').innerHTML = `
@@ -266,7 +280,7 @@ permalink: /ai-jobs/
     const d = b.dataset, add = () => document.querySelector('[data-add]');
     if (d.pick) pick(d.pick);
     if (d.go) show(d.go, true);
-    if (d.note) read(+d.note);
+    if (d.note) read(b);
     if (d.add) { cmp.push(d.add); b.hidden = true; drawCmp(); $('aj-cmp-h').scrollIntoView(); }
     if (d.set) { cmp = [d.set, ...by[d.set].sim]; add().hidden = true; drawCmp(); $('aj-cmp-h').scrollIntoView(); }
     if (d.del) { cmp = cmp.filter(c => c !== d.del); drawCmp(); if (add()?.dataset.add === d.del) add().hidden = false; }
