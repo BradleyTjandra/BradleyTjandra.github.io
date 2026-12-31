@@ -1,0 +1,286 @@
+---
+layout: default
+title: AI exposure by job
+description: Look up any of 756 jobs to see how much of it already shows up in AI use, and which tasks are behind the number.
+permalink: /ai-jobs/
+---
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&display=swap">
+<style>
+  :root { --wall: #ffc93c; --wall-ink: #221a4d; --note: #fffdf6; --ai: #5a4fe0; --line: #d9d2bd; --edge: #e5a913; --tint: #f3f1ff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --wall: #2b2363; --wall-ink: #fff6dc; --note: #4a4190; --ai: #ffc93c; --line: #6d63b8; --edge: #1c1647; --tint: #211f36; } }
+  :root[data-theme=dark] { --wall: #2b2363; --wall-ink: #fff6dc; --note: #4a4190; --ai: #ffc93c; --line: #6d63b8; --edge: #1c1647; --tint: #211f36; }
+  div.content { max-width: 56rem; }
+  .masthead { margin-bottom: 0; border: 0; }
+  .aj { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; overflow-wrap: break-word; }
+  .aj *, .aj { min-width: 0; }
+  .aj [hidden] { display: none !important; }
+  .aj h1, .aj h2, .aj h3, .aj .score { font-family: "Gabarito", "Trebuchet MS", sans-serif; }
+  .aj h1 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+  .aj h2 { margin: 3rem 0 .7rem; font-size: 1.8rem; font-weight: 900; line-height: 1.1; }
+  .aj h3 { margin: 2rem 0 .2rem; font-size: 1.25rem; font-weight: 700; }
+  .aj p { margin: 0 0 .8rem; }
+  .aj button, .aj input, .aj select { font: inherit; font-size: 1rem; color: var(--fg); }
+  .aj button { cursor: pointer; touch-action: manipulation; }
+  .aj :focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  .aj .note { color: var(--muted); font-size: .92rem; }
+  .aj .num { font-variant-numeric: tabular-nums; }
+  .aj .btn { min-height: 48px; padding: .5rem 1.2rem; border: 0; border-radius: 99px; background: var(--ai); color: var(--bg); font-weight: 600; }
+  .aj .btn.alt { background: var(--tint); color: var(--fg); }
+  .aj .btns { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
+
+  /* The wall: a colour field across the whole screen, with one sticky note per task. */
+  .wall { position: relative; z-index: 0; padding: 1.6rem 0 1.8rem; color: var(--wall-ink); }
+  .wall::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--wall); box-shadow: 0 0 0 100vmax var(--wall); clip-path: inset(0 -100vmax); }
+  .wall :focus-visible { outline-color: var(--wall-ink); }
+  .search { position: relative; z-index: 4; }
+  .search input { width: 100%; min-height: 56px; padding: .6rem 1.2rem; border: 3px solid var(--wall-ink); border-radius: 99px; background: var(--bg); font-size: 1.1rem; }
+  .hits { position: absolute; left: 0; right: 0; margin: .4rem 0 0; padding: .4rem; list-style: none; background: var(--bg); border: 3px solid var(--wall-ink); border-radius: 20px; max-height: 60vh; overflow: auto; }
+  .hits li { margin: 0; color: var(--fg); }
+  .hits button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; min-height: 46px; padding: .5rem .8rem; border: 0; border-radius: 14px; background: none; text-align: left; }
+  .hits button:hover, .hits button:focus { background: var(--tint); }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 32vw, 210px); align-items: end; margin-top: 1.6rem; }
+  .top h2 { margin: 0; font-size: clamp(1.6rem, 6.4vw, 2.7rem); }
+  .top .score { font-size: clamp(3.9rem, 20vw, 9rem); white-space: nowrap; font-weight: 900; line-height: .95; letter-spacing: -.03em; padding-bottom: .8rem; }
+  .top svg { display: block; width: 100%; margin-bottom: -9px; position: relative; z-index: 1; }
+  .board { padding: 14px; background: var(--edge); border-radius: 14px; }
+  .notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w), 1fr)); gap: 8px; }
+  .notes button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px 3px 12px 3px; box-shadow: 0 3px 0 rgba(20, 10, 60, .22);
+    background: linear-gradient(to top, var(--ai) var(--v), transparent var(--v)), repeating-linear-gradient(transparent 0 9px, var(--line) 9px 11px) 50% 60% / 64% 33px no-repeat, var(--note); transform: rotate(var(--r)); transition: transform .15s; }
+  .notes button:hover { transform: rotate(0) scale(1.06); }
+  .notes button[aria-pressed=true] { outline: 3px solid var(--wall-ink); outline-offset: 2px; transform: none; }
+  .read { margin-top: 12px; padding: .8rem 1rem; min-height: 5.6rem; border-radius: 8px; background: var(--note); color: var(--wall-ink); }
+  .read b { display: block; }
+  .key { margin: .7rem 0 0 !important; font-size: .92rem; }
+
+  .say { font-size: 1.15rem; margin: 1.6rem 0 .6rem !important; }
+  .aj details { border-radius: 14px; background: var(--tint); margin-top: .7rem; }
+  .aj summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: .4rem 1.1rem; cursor: pointer; font-weight: 600; list-style: none; }
+  .aj summary::-webkit-details-marker { display: none; }
+  .aj summary::after { content: "+"; font-size: 1.5rem; line-height: 1; }
+  .aj details[open] > summary::after { content: "−"; }
+  .aj details > div { padding: 0 1.1rem 1rem; }
+  .aj details ul, .aj details ol { margin: 0 0 .8rem; padding-left: 1.2rem; }
+  .aj .close { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: .9rem; }
+  .cards button { display: flex; flex-direction: column; justify-content: space-between; gap: .8rem; min-height: 8.4rem; padding: .9rem; border: 0; border-radius: 4px 4px 22px 4px; background: var(--tint); text-align: left; line-height: 1.25; }
+  .cards button:hover { box-shadow: inset 0 0 0 2px var(--ai); }
+  .cards b { font-family: "Gabarito", sans-serif; font-size: 1.9rem; font-weight: 900; line-height: 1; }
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .1rem .6rem; align-items: center; margin: 0; padding: .45rem 0; }
+  .rows .name { min-height: 36px; padding: .2rem 0; border: 0; background: none; text-align: left; font-weight: 500; line-height: 1.3; }
+  .rows .name:hover { text-decoration: underline; }
+  .rows .x { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); }
+  .rows .bar { grid-column: 1 / -1; height: 14px; border-radius: 7px; background: var(--tint); overflow: hidden; }
+  .rows .bar i { display: block; height: 100%; background: var(--ai); }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 0 0 .8rem; }
+  .filters label { font-size: .92rem; color: var(--muted); }
+  .filters select { display: block; width: 100%; min-height: 48px; padding: .4rem .7rem; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); }
+  @media (min-width: 700px) { .aj h1 { font-size: 1.8rem; } .notes { grid-template-columns: repeat(auto-fill, minmax(calc(var(--w) * 1.55), 1fr)); gap: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .notes button { transition: none; } }
+</style>
+<div class="aj">
+  <div class="wall">
+    <h1>AI exposure by job</h1>
+    <div class="search">
+      <input id="aj-q" type="search" autocomplete="off" placeholder="Type a job" aria-label="Find a job" aria-controls="aj-hits">
+      <ul class="hits" id="aj-hits" hidden></ul>
+    </div>
+    <div id="aj-wall" aria-live="polite"><p style="margin-top:1.5rem">Loading 756 jobs…</p></div>
+  </div>
+
+  <p class="say" id="aj-say"></p>
+  <details id="aj-how">
+    <summary>How it's calculated</summary>
+    <div>
+      <ol>
+        <li><b>Split the job into tasks.</b> The list comes from O*NET, a US government database of what each job involves.</li>
+        <li><b>Look for each task in real Claude use.</b> Anthropic matched a sample of work-related use to these tasks. A task that came up fewer than 100 times, or that AI couldn't plausibly speed up, scores 0%.</li>
+        <li><b>Score each remaining task.</b> Work handed over to AI counts in full. Work done together with AI counts for half.</li>
+        <li><b>Add them up.</b> Each task counts in proportion to how much of the job's time it takes.</li>
+      </ol>
+      <p><b>Actuaries, as an example:</b> 13 of the 14 tasks score 0%. The other, advising clients as a consultant, scores 67.9% and takes up roughly 8% of the job's time. 67.9% of 8% is about 5.4%.</p>
+      <button class="close" id="aj-close">Close</button>
+    </div>
+  </details>
+  <div id="aj-job"></div>
+
+  <h2 id="aj-cmp-h">Compare jobs</h2>
+  <ul class="rows" id="aj-cmp"></ul>
+  <p class="note" id="aj-cmp-note"></p>
+
+  <h2>All 756 jobs</h2>
+  <div class="filters">
+    <label for="aj-group">Field<select id="aj-group"></select></label>
+    <label for="aj-sort">Order<select id="aj-sort"><option value="hi">Highest first</option><option value="lo">Lowest first</option><option value="az">A to Z</option></select></label>
+  </div>
+  <ul class="rows" id="aj-all"></ul>
+  <div class="btns"><button class="btn alt" id="aj-more">Show more</button></div>
+
+  <h2>How much to trust it</h2>
+  <p>Treat it as a rough signal. It isn't the share of the job AI has taken, or the chance of losing it. Small professions can score low just because their tasks rarely come up: pricing and reserving both score 0% for actuaries. The task lists are American, and the usage is from August and November 2025, on Claude only.</p>
+  <p class="note">Data: <a href="https://www.anthropic.com/research/labor-market-impacts">Labor market impacts of AI</a> by Anthropic, using the <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/labor_market_impacts/2026_12">December 2026 scores</a> (MIT licence). Task descriptions are from the O*NET 27.2 Database by the U.S. Department of Labor, Employment and Training Administration, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, matched here to their scores. The time share in the actuary example and the similar-job matches are this page's own, not Anthropic's. This page isn't affiliated with or endorsed by either.</p>
+</div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const pct = n => (Number.isInteger(n) ? n : n.toFixed(1)) + '%';
+  const FIELDS = {11:'Management',13:'Business and finance',15:'Computing and maths',17:'Architecture and engineering',19:'Science',21:'Community and social service',23:'Legal',25:'Education and libraries',27:'Arts, design, sport and media',29:'Healthcare practitioners',31:'Healthcare support',33:'Protective service',35:'Food',37:'Cleaning and grounds',39:'Personal care',41:'Sales',43:'Office and admin',45:'Farming, fishing and forestry',47:'Construction and mining',49:'Installation and repair',51:'Production',53:'Transport'};
+  // Everyday names for jobs whose official titles people won't guess.
+  const ALIAS = {'15-1252':'software engineer coder app','15-1251':'coder','15-2051':'machine learning ai analytics','29-1215':'gp doctor','29-1216':'doctor','29-1229':'doctor surgeon','23-1011':'solicitor barrister attorney','53-3032':'lorry','41-2031':'shop assistant','35-3023':'barista','25-2021':'primary school','25-2031':'high school','13-1111':'consultant','13-1071':'recruiter hr','43-6014':'receptionist pa','37-2011':'cleaner','37-2012':'cleaner','27-3031':'pr','13-2051':'investment banker','11-1021':'general manager','21-2011':'priest minister pastor','47-2152':'plumber','13-2053':'insurance pricing','15-2011':'insurance pricing actuary','17-2051':'structural','11-2021':'marketer','13-1161':'marketer','25-1011':'professor lecturer academic','19-3033':'therapist','33-3051':'cop','43-4051':'call centre'};
+  let jobs = [], by = {}, cmp = ['15-2011', '15-2051', '13-2053', '13-2011'], shown = 12, cur = null, tasks = [];
+  const packs = {};
+
+  // Compare words without plural endings, so "actuary" finds "Actuaries".
+  const stem = w => w.toLowerCase().replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
+  const words = s => s.toLowerCase().split(/[^a-z]+/).filter(Boolean).map(stem);
+
+  const find = q => {
+    const ws = words(q);
+    if (!ws.length) return [];
+    return jobs.map(j => {
+      let score = 0;
+      for (const w of ws) {
+        const i = j.w.findIndex(x => x.startsWith(w)), a = j.a.some(x => x.startsWith(w));
+        if (i < 0 && !a) return null;
+        score += i === 0 ? 0 : a ? 1 : 1 + i;
+        if (i >= 0 && j.w[i] !== w) score += .5;
+      }
+      return [score + j.w.length / 20, j];
+    }).filter(Boolean).sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
+  };
+
+  // The worker peeking over the board: hat by field, colouring by job.
+  const HATS = {
+    hard: '<path d="M52 62a48 46 0 0 1 96 0z" fill="#ff7a3d"/><rect x="42" y="58" width="116" height="11" rx="5.500" fill="#e4602a"/><rect x="92" y="14" width="16" height="46" rx="7" fill="#ff9a66"/>',
+    chef: '<path d="M62 64V44a24 24 0 0 1 8-44 34 30 0 0 1 60 0 24 24 0 0 1 8 44v20z" transform="translate(0 6)" fill="#fff"/><rect x="60" y="56" width="80" height="14" rx="3" fill="#e6e3f5"/>',
+    medic: '<path d="M54 66q2-44 46-44t46 44z" fill="#35b6b0"/><path d="M95 32h10v9h9v10h-9v9H95v-9h-9V41h9z" fill="#fff"/>',
+    grad: '<path d="M62 44h76v24H62z" fill="#2d2560"/><path d="M100 12l70 28-70 26-70-26z" fill="#40367f"/><path d="M160 42v34" stroke="#ff7a3d" stroke-width="5"/><circle cx="160" cy="80" r="6" fill="#ff7a3d"/>',
+    cap: '<path d="M54 64a46 42 0 0 1 92 0z" fill="#2f7de0"/><path d="M92 58h76q-6 13-26 13H92z" fill="#1f5fb4"/>',
+    beret: '<ellipse cx="92" cy="46" rx="56" ry="22" transform="rotate(-9 92 46)" fill="#e2446b"/><rect x="88" y="16" width="7" height="14" rx="3" fill="#b92f52"/>',
+    straw: '<path d="M64 58q0-40 36-40t36 40z" fill="#f3dc9a"/><ellipse cx="100" cy="60" rx="74" ry="11" fill="#e2c26c"/><path d="M64 50h72v8H64z" fill="#e2446b"/>',
+    phones: '<path d="M50 88a50 52 0 0 1 100 0" fill="none" stroke="#2d2560" stroke-width="9"/><rect x="40" y="80" width="18" height="34" rx="9" fill="#ff7a3d"/><rect x="142" y="80" width="18" height="34" rx="9" fill="#ff7a3d"/>',
+    none: ''
+  };
+  const WEAR = { 15: 'phones', 17: 'hard', 25: 'grad', 27: 'beret', 29: 'medic', 31: 'medic', 33: 'cap', 35: 'chef', 37: 'cap', 41: 'phones', 43: 'phones', 45: 'straw', 47: 'hard', 49: 'cap', 51: 'hard', 53: 'cap' };
+  const worker = c => {
+    const h = [...c].reduce((a, x) => a * 31 + x.charCodeAt(0) >>> 0, 7);
+    const skin = ['#f4c7a1', '#dda176', '#b97a50', '#7d4e33', '#f0b98d'][h % 5], hair = ['#33221c', '#5b3822', '#1f1a2e', '#a8552c'][(h >>> 3) % 4], top = ['#e2446b', '#2f7de0', '#ff7a3d', '#35b6b0'][(h >>> 5) % 4], long = (h >>> 7) % 2;
+    const maths = c.startsWith('15-2'), suit = ['11', '13', '23'].includes(c.slice(0, 2));
+    return `<svg viewBox="0 0 200 196" aria-hidden="true">
+      ${long ? `<path d="M48 84a52 54 0 0 1 104 0v72H48z" fill="${hair}"/>` : ''}
+      <path d="M22 196q0-50 54-54h48q54 4 54 54z" fill="${suit ? '#2d2560' : top}"/>
+      <path d="M82 124h36v22l-18 14-18-14z" fill="${skin}"/><path d="M82 128q18 14 36 0v8q-18 14-36 0z" fill="#000" opacity=".13"/>
+      ${suit ? `<path d="M80 143l20 17 20-17 8 6-28 47-28-47z" fill="#fff"/><path d="M94 160h12l5 36H89z" fill="${top}"/>` : ''}
+      <circle cx="56" cy="92" r="9" fill="${skin}"/><circle cx="144" cy="92" r="9" fill="${skin}"/>
+      <rect x="56" y="38" width="88" height="98" rx="42" fill="${skin}"/>
+      <path d="M54 86q-4-54 46-54t46 54q-10-6-14-24-30 10-60 0-6 18-18 24z" fill="${hair}"/>
+      <circle cx="82" cy="92" r="5.500" fill="#221a4d"/><circle cx="118" cy="92" r="5.500" fill="#221a4d"/>
+      <path d="M88 111q12 11 24 0" fill="none" stroke="#221a4d" stroke-width="4.500" stroke-linecap="round"/>
+      ${suit || maths ? '<g fill="none" stroke="#221a4d" stroke-width="4"><circle cx="82" cy="92" r="14"/><circle cx="118" cy="92" r="14"/><path d="M96 92h8"/></g>' : ''}
+      ${maths ? '' : HATS[WEAR[c.slice(0, 2)] || 'none']}
+      <rect x="18" y="174" width="44" height="22" rx="11" fill="${skin}"/><rect x="138" y="174" width="44" height="22" rx="11" fill="${skin}"/>
+    </svg>`;
+  };
+
+  const row = (j, end = '') => `<li><button class="name" data-go="${j.c}">${esc(j.t)}</button><b class="num">${pct(j.s)}</b>${end}<span class="bar"><i style="width:${j.s}%"></i></span></li>`;
+
+  const explain = j => {
+    const some = `${j.n} out of ${j.m} tasks associated with this job ${j.n === 1 ? 'is' : 'are'} already partly done with AI`;
+    if (!j.n) return `Anthropic looked at ${j.m} tasks associated with this job and didn't find enough AI use to count, so it scores 0%. That doesn't mean AI can't help with it.`;
+    if (!j.s) return `Anthropic scores this job at 0%. Its data does link ${j.n} out of ${j.m} tasks to some AI use, but that didn't count towards the score, so the task breakdown here is less certain.`;
+    return `Anthropic found that ${some}. ${j.n === 1 ? 'Allowing for how much of the job that task takes up, that comes to' : 'Allowing for how much of the job each one takes up, that adds up to'} ${pct(j.s)}.`;
+  };
+
+  const pack = c => {
+    const g = c.slice(0, 2);
+    return packs[g] ??= fetch(`tasks/${g}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete packs[g]; throw e; });
+  };
+
+  const read = i => {
+    const [t, v] = tasks[i];
+    document.querySelectorAll('.notes button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    $('aj-read').innerHTML = `<b>${v ? pct(v) + ' for this task' : 'Little or no AI use found'}</b>${esc(t)}`;
+  };
+
+  const show = async (c, push) => {
+    const j = by[c];
+    cur = c;
+    if (push) { location.hash = j.slug; document.querySelector('.wall').scrollIntoView(); }
+    let got;
+    try { got = (await pack(c)).find(x => x[0] === c)[1]; }
+    catch { if (cur === c) $('aj-wall').innerHTML = `<p style="margin-top:1.5rem">${esc(j.t)} scores ${pct(j.s)}, but its task list didn't load. Check your connection and pick the job again.</p>`; return; }
+    if (cur !== c) return;
+    tasks = got;
+    const w = j.m <= 15 ? 54 : j.m <= 40 ? 42 : 32;
+    $('aj-wall').innerHTML = `
+      <div class="top"><div><h2>${esc(j.t)}</h2><div class="score num">${pct(j.s)}</div></div>${worker(c)}</div>
+      <div class="board"><div class="notes" style="--w:${w}px" role="group" aria-label="Tasks in this job">${tasks.map(([t, v], i) => `<button data-note="${i}" aria-label="${esc(t)} ${pct(v)}" style="--v:${v}%;--r:${[-2, 1.5, -1, 2, 0, -1.5, 1][i % 7]}deg"></button>`).join('')}</div>
+      <div class="read" id="aj-read"></div></div>
+      <p class="key">Each note is one task. The more it's filled in, the more of it is handed to AI. Tap one to read it.</p>`;
+    read(0);
+    $('aj-say').textContent = explain(j);
+    const on = tasks.filter(t => t[1]), off = tasks.filter(t => !t[1]);
+    const list = (name, l, f) => l.length ? `<details><summary>${name} (${l.length})</summary><div><ul>${l.map(f).join('')}</ul></div></details>` : '';
+    $('aj-job').innerHTML = `
+      ${list('Tasks partly done with AI', on, t => `<li>${esc(t[0])} <b class="num">${pct(t[1])}</b></li>`)}
+      ${list('Tasks with little or no AI use found', off, t => `<li>${esc(t[0])}</li>`)}
+      <h2>Similar jobs</h2>
+      <p class="note">Matched on how alike their tasks are, closest first.</p>
+      <div class="cards">${j.sim.map(k => `<button data-go="${k}"><span>${esc(by[k].t)}</span><b class="num">${pct(by[k].s)}</b></button>`).join('')}</div>
+      <div class="btns"><button class="btn" data-set="${c}">Compare with these</button><button class="btn alt" data-add="${c}" ${cmp.includes(c) ? 'hidden' : ''}>Add to comparison</button></div>`;
+  };
+
+  const drawCmp = () => {
+    $('aj-cmp').innerHTML = cmp.map(c => by[c]).sort((a, b) => b.s - a.s).map(j => row(j, `<button class="x" data-del="${j.c}" aria-label="Remove ${esc(j.t)}">✕</button>`)).join('');
+    $('aj-cmp-note').textContent = cmp.length ? 'To add another, find it above and choose “Add to comparison”.' : 'Nothing here yet. Find a job above and choose “Add to comparison”.';
+  };
+
+  const drawAll = () => {
+    const g = $('aj-group').value, o = $('aj-sort').value;
+    const l = jobs.filter(j => !g || j.c.startsWith(g)).sort((a, b) => (o === 'hi' ? b.s - a.s : o === 'lo' ? a.s - b.s : 0) || a.t.localeCompare(b.t));
+    $('aj-all').innerHTML = l.slice(0, shown).map(j => row(j)).join('');
+    $('aj-more').hidden = l.length <= shown;
+  };
+
+  const fromHash = () => jobs.find(j => j.slug === location.hash.slice(1));
+  const hide = () => { $('aj-hits').hidden = true; };
+  const pick = c => { $('aj-q').value = ''; hide(); show(c, true); };
+
+  $('aj-q').addEventListener('input', e => {
+    const l = find(e.target.value), h = $('aj-hits');
+    h.hidden = !e.target.value.trim();
+    h.innerHTML = l.length ? l.map(j => `<li><button data-pick="${j.c}"><span>${esc(j.t)}</span><b class="num">${pct(j.s)}</b></button></li>`).join('') : '<li style="padding:.6rem">No match. Try a broader word, such as “engineer” or “teacher”.</li>';
+  });
+  $('aj-q').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const l = find(e.target.value); if (l[0]) { e.target.blur(); pick(l[0].c); } }
+    if (e.key === 'Escape') hide();
+    if (e.key === 'ArrowDown') { e.preventDefault(); $('aj-hits').querySelector('button')?.focus(); }
+  });
+  $('aj-close').addEventListener('click', () => { $('aj-how').open = false; $('aj-say').scrollIntoView({ block: 'center' }); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search')) hide();
+    const b = e.target.closest('.aj button');
+    if (!b) return;
+    const d = b.dataset, add = () => document.querySelector('[data-add]');
+    if (d.pick) pick(d.pick);
+    if (d.go) show(d.go, true);
+    if (d.note) read(+d.note);
+    if (d.add) { cmp.push(d.add); b.hidden = true; drawCmp(); $('aj-cmp-h').scrollIntoView(); }
+    if (d.set) { cmp = [d.set, ...by[d.set].sim]; add().hidden = true; drawCmp(); $('aj-cmp-h').scrollIntoView(); }
+    if (d.del) { cmp = cmp.filter(c => c !== d.del); drawCmp(); if (add()?.dataset.add === d.del) add().hidden = false; }
+  });
+  $('aj-more').addEventListener('click', () => { shown += 40; drawAll(); });
+  for (const id of ['aj-group', 'aj-sort']) $(id).addEventListener('change', () => { shown = 12; drawAll(); });
+  addEventListener('hashchange', () => { const j = fromHash(); if (j && j.c !== cur) show(j.c); });
+
+  fetch('jobs.json').then(r => r.json()).then(rows => {
+    jobs = rows.map(([c, t, s, m, n, sim]) => ({ c, t, s, m, n, sim, w: words(t), a: words(ALIAS[c] || ''), slug: t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '') }));
+    jobs.forEach(j => { by[j.c] = j; });
+    $('aj-group').innerHTML = '<option value="">All fields</option>' + Object.entries(FIELDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    drawCmp(); drawAll();
+    show((fromHash() || by['15-2011']).c);
+  }).catch(() => { $('aj-wall').innerHTML = '<p style="margin-top:1.5rem">The job data didn\'t load. Check your connection and refresh.</p>'; });
+}
+</script>
